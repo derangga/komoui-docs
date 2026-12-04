@@ -10,12 +10,24 @@ description: A date picker component that combines a clickable input field with 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="datepicker" variant="default" assetExtension=".gif" />
+<Preview name="date-picker" variant="default" live height={390} />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="date-picker/default"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.komoui.components.DatePicker
 import com.komoui.themes.styles
 import kotlinx.datetime.LocalDate
@@ -24,12 +36,7 @@ import kotlinx.datetime.LocalDate
 fun Example() {
     var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         DatePicker(
             selectedDate = selectedDate,
             onDateSelected = { selectedDate = it },
@@ -97,31 +104,37 @@ Use `DateRangePicker` to let the user select a start and end date. The first tap
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="datepicker" variant="range" assetExtension=".gif" />
+<Preview name="date-picker" variant="range" live height={390} />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="date-picker/range"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.komoui.components.DateRange
 import com.komoui.components.DateRangePicker
 import com.komoui.themes.styles
-import kotlinx.datetime.LocalDate
 
 @Composable
 fun Example() {
     var selectedRange by remember { mutableStateOf<DateRange?>(null) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         DateRangePicker(
             selectedRange = selectedRange,
             onRangeSelected = { selectedRange = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.width(350.dp),
             placeholder = "Select date range"
         )
         Text(

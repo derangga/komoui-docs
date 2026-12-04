@@ -8,15 +8,14 @@ description: A text input field for Compose Multiplatform with a shadcn/ui style
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="default" />
+<Preview name="input" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/default"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,11 +29,7 @@ import com.komoui.components.Input
 fun Example() {
     var nameTxt by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = nameTxt,
             onValueChange = { nameTxt = it },
@@ -55,15 +50,14 @@ Icons in these examples come from `material-icons-extended`. See [Installation](
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="with-leading-and-support-text" />
+<Preview name="input" variant="with-leading-and-support-text" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/with-leading-and-support-text"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Icon
@@ -82,11 +76,7 @@ import com.komoui.components.InputVariant
 fun Example() {
     var email by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = email,
             onValueChange = { email = it },
@@ -152,17 +142,16 @@ Set `textObfuscationMode` to turn the input into a password field. Use `TextObfu
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="visual-transformation" />
+<Preview name="input" variant="visual-transformation" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/visual-transformation"
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextObfuscationMode
@@ -185,11 +174,7 @@ fun Example() {
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = password,
             onValueChange = { password = it },
@@ -235,15 +220,14 @@ When `textObfuscationMode` is not `null`, the field is a Compose `BasicSecureTex
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="underline" />
+<Preview name="input" variant="underline" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/underline"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -262,11 +246,7 @@ fun Example() {
         mutableStateOf("This is a multi-line text field example.\nIt can expand to show more content.")
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = multiLineText,
             onValueChange = { multiLineText = it },
@@ -289,15 +269,14 @@ fun Example() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="disabled" />
+<Preview name="input" variant="disabled" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/disabled"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -311,11 +290,7 @@ import com.komoui.components.Input
 fun Example() {
     var disabledText by remember { mutableStateOf("Disabled input") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = disabledText,
             onValueChange = { },
@@ -334,15 +309,14 @@ fun Example() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="read-only" />
+<Preview name="input" variant="read-only" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/read-only"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -356,11 +330,7 @@ import com.komoui.components.Input
 fun Example() {
     var readOnly by remember { mutableStateOf("Read-only input") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = readOnly,
             onValueChange = { },
@@ -379,15 +349,14 @@ fun Example() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="with-error" />
+<Preview name="input" variant="with-error" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/with-error"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -403,11 +372,7 @@ import com.komoui.components.Input
 fun Example() {
     var text by remember { mutableStateOf("Input with error") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = text,
             onValueChange = { text = it },
@@ -429,15 +394,14 @@ Use `InputDefaults.colors { copy(...) }` to override individual color tokens wit
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input" variant="custom-colors" />
+<Preview name="input" variant="custom-colors" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input/custom-colors"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -453,11 +417,7 @@ import com.komoui.components.InputDefaults
 fun Example() {
     var text by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column(modifier = Modifier.width(350.dp)) {
         Input(
             value = text,
             onValueChange = { text = it },

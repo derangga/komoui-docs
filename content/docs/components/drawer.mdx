@@ -10,15 +10,27 @@ description: A bottom sheet drawer for Compose Multiplatform that slides up over
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="drawer" variant="default" />
+<Preview name="drawer" variant="default" live height={500} />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="drawer/default"
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.komoui.components.Button
 import com.komoui.components.Drawer
 import com.komoui.components.DrawerAction
@@ -35,15 +47,8 @@ fun Example() {
     var userTxt by remember { mutableStateOf("") }
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(start = 16.dp, end = 16.dp, top = 56.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Button(onClick = { showDrawer = true }) {
-            Text("Open Drawer")
-        }
+    Button(onClick = { showDrawer = true }) {
+        Text("Open Drawer")
     }
 
     Drawer(

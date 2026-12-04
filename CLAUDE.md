@@ -20,7 +20,7 @@ Use the `write-compose-docs` skill for component pages. It has the MDX template,
 
 ## Live previews
 
-`<Preview live />` runs a Compose wasmJs example in an iframe. The Accordion, Alert, Alert Dialog, Avatar, Badge, Button, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Data Table and Tabs pages use it; other pages show images.
+`<Preview live />` runs a Compose wasmJs example in an iframe. The Accordion, Alert, Alert Dialog, Avatar, Badge, Button, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Data Table, Date Picker, Dialog, Drawer, Dropdown Menu, Input and Tabs pages use it; other pages show images.
 
 - One example per file: `previews/src/commonMain/kotlin/examples/<page>/<variant>.kt`, with its own `package` and a `fun Example()`.
 - The preview host centers the example with 16 dp padding, so don't add a wrapper just for layout. A full-size `Column` still needs `verticalArrangement = Arrangement.Center`, or its content sits at the top.

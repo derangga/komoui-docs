@@ -10,12 +10,18 @@ description: A dropdown menu for Compose Multiplatform that shows a list of acti
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="dropdown" variant="default" assetExtension=".gif" />
+<Preview name="dropdown-menu" variant="default" live height={500} />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="dropdown-menu/default"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.komoui.components.Button
 import com.komoui.components.DropdownMenu
 import com.komoui.components.DropdownMenuItem
