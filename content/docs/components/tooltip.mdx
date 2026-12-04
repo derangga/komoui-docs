@@ -1,0 +1,167 @@
+---
+title: Tooltip
+description: A small popup that describes its trigger, shown on pointer hover and on long-press.
+---
+
+`Tooltip` wraps a trigger and shows a short description next to it. It opens when a pointer hovers the trigger, or on a long-press on touch. The popup sits below the trigger and flips above it when there is no room. It uses the theme's `primary` background and `primaryForeground` text.
+
+The tooltip hides when the pointer leaves, when the trigger is pressed, and about two seconds after a long-press. It only observes pointer events and never consumes them, so a clickable trigger keeps working. On touch, a slow scroll that starts on the trigger can still open the tooltip.
+
+For a larger card with rich content, use [Hover Card](/docs/components/hover-card).
+
+## Basic usage
+
+Pass a `String` to show plain text.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="tooltip" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="tooltip/default"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.Tooltip
+
+@Composable
+fun Example() {
+    Tooltip(text = "Add to library") {
+        Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Hover me") }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Icon button
+
+An icon-only button has no visible label, so a tooltip explains it. Also give the `Icon` a `contentDescription`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="tooltip" variant="icon-button" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="tooltip/icon-button"
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import com.komoui.components.ButtonVariant
+import com.komoui.components.IconButton
+import com.komoui.components.Tooltip
+
+@Composable
+fun Example() {
+    Tooltip(text = "Add item") {
+        IconButton(onClick = {}, variant = ButtonVariant.Outline) {
+            Icon(Icons.Default.Add, contentDescription = "Add item")
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Custom content
+
+The slot overload takes any composable. It is drawn in the label text style and the primary foreground color.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="tooltip" variant="custom-content" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="tooltip/custom-content"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.Tooltip
+
+@Composable
+fun Example() {
+    Tooltip(
+        tooltip = {
+            Column {
+                Text("Save changes", fontWeight = FontWeight.SemiBold)
+                Text("Writes the draft to disk")
+            }
+        },
+    ) {
+        Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Save") }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Disabled
+
+`enabled = false` means the tooltip never shows and no gesture handling is added.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="tooltip" variant="disabled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="tooltip/disabled"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.Tooltip
+
+@Composable
+fun Example() {
+    Tooltip(text = "You will not see this", enabled = false) {
+        Button(onClick = {}, variant = ButtonVariant.Outline) { Text("No tooltip") }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Tooltip` (text)
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `text` | `String` | | The tooltip text. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the trigger wrapper. |
+| `enabled` | `Boolean` | `true` | When false, the tooltip never shows. |
+| `content` | `@Composable () -> Unit` | | The trigger the tooltip is anchored to. |
+
+### `Tooltip` (slot)
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `tooltip` | `@Composable () -> Unit` | | The tooltip body. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the trigger wrapper. |
+| `enabled` | `Boolean` | `true` | When false, the tooltip never shows. |
+| `content` | `@Composable () -> Unit` | | The trigger the tooltip is anchored to. |

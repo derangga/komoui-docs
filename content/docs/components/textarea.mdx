@@ -1,0 +1,198 @@
+---
+title: Textarea
+description: A multi-line text field with the same border, focus ring, error state and typography as Input.
+---
+
+`Textarea` is the multi-line counterpart of [Input](/docs/components/input). It calls `Input` with `singleLine = false`, so the border, focus color, error color, radius and typography match. It shows 3 lines by default and grows with its text until `maxLines`, then scrolls.
+
+## Basic usage
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="textarea" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="textarea/default"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Textarea
+
+@Composable
+fun Example() {
+    var message by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.width(320.dp)) {
+        Textarea(
+            value = message,
+            onValueChange = { message = it },
+            placeholder = "Type your message here.",
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Lines
+
+`minLines` sets the height of the empty field and `maxLines` sets where it stops growing. `minLines` is clamped to `maxLines`, so a small `maxLines` cannot crash the field.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="textarea" variant="with-lines" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="textarea/with-lines"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Textarea
+
+@Composable
+fun Example() {
+    var notes by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.width(320.dp)) {
+        Textarea(
+            value = notes,
+            onValueChange = { notes = it },
+            placeholder = "Starts at 5 lines, scrolls after 8.",
+            minLines = 5,
+            maxLines = 8,
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Error
+
+Set `isError = true` to use the error border color. Pass a composable to `supportingText` to show a message below the field.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="textarea" variant="with-error" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="textarea/with-error"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Textarea
+
+@Composable
+fun Example() {
+    var bio by remember { mutableStateOf("Hi") }
+    val isError = bio.length < 10
+
+    Column(modifier = Modifier.width(320.dp)) {
+        Textarea(
+            value = bio,
+            onValueChange = { bio = it },
+            placeholder = "Tell us about yourself",
+            isError = isError,
+            supportingText = {
+                Text(if (isError) "Write at least 10 characters." else "Looks good.")
+            },
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Disabled
+
+Set `enabled = false` to block input and dim the field. Use `readOnly = true` to keep the text selectable but not editable.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="textarea" variant="disabled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="textarea/disabled"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Textarea
+
+@Composable
+fun Example() {
+    Column(modifier = Modifier.width(320.dp)) {
+        Textarea(
+            value = "This text can't be edited.",
+            onValueChange = {},
+            enabled = false,
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Textarea`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `value` | `String` | | The current text. |
+| `onValueChange` | `(String) -> Unit` | | Called when the text changes. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the field. |
+| `placeholder` | `String` | `""` | Text shown while the field is empty. |
+| `enabled` | `Boolean` | `true` | Whether the field accepts input. |
+| `readOnly` | `Boolean` | `false` | Whether the text can be selected but not edited. |
+| `isError` | `Boolean` | `false` | Draws the error border and supporting text color. |
+| `supportingText` | `@Composable (() -> Unit)?` | `null` | Content shown below the field. |
+| `minLines` | `Int` | `3` | Minimum visible lines. Clamped to `maxLines`. |
+| `maxLines` | `Int` | `Int.MAX_VALUE` | Maximum visible lines before the field scrolls. |
+| `keyboardOptions` | `KeyboardOptions` | `KeyboardOptions.Default` | Software keyboard type, capitalization, auto-correct and IME action. |
+| `keyboardActions` | `KeyboardActions` | `KeyboardActions.Default` | Callbacks for IME actions. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Source of interaction events. |
+| `focusRequester` | `FocusRequester?` | `null` | Lets you focus the field from code. |
+| `colors` | `InputStyle` | `InputDefaults.colors()` | Colors. Customize with `InputDefaults.colors { copy(...) }`. See [Input](/docs/components/input#inputstyle). |
+
+`Textarea` has no `variant`, `leadingIcon` or `trailingIcon`. Use `Input` for those.

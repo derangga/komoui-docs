@@ -1,0 +1,313 @@
+---
+title: Empty
+description: An empty state with a media slot, title, description and a content area for actions.
+---
+
+`Empty` lays out an empty state in a centered column. It is built from slots: `EmptyHeader` holds an `EmptyMedia`, an `EmptyTitle` and an `EmptyDescription`, and `EmptyContent` holds the actions below the header, such as buttons or an input.
+
+`EmptyMedia` has two variants. `EmptyMediaVariant.Icon` wraps its content in a 40 dp rounded square with a muted background. `EmptyMediaVariant.Default` passes its content through unchanged, for an avatar or an illustration.
+
+## Basic usage
+
+Put an icon `EmptyMedia`, a title and a description in `EmptyHeader`, then place the action in `EmptyContent`. The default `EmptyMediaVariant` is `Default`, so pass `EmptyMediaVariant.Icon` to get the muted square.
+
+`Empty` fills the width its parent gives it and adds 24 dp of padding. The examples on this page place it in a parent with a fixed width.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="empty" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="empty/default"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Button
+import com.komoui.components.Empty
+import com.komoui.components.EmptyContent
+import com.komoui.components.EmptyDescription
+import com.komoui.components.EmptyHeader
+import com.komoui.components.EmptyMedia
+import com.komoui.components.EmptyMediaVariant
+import com.komoui.components.EmptyTitle
+
+@Composable
+fun Example() {
+    Column(Modifier.width(350.dp)) {
+        Empty {
+            EmptyHeader {
+                EmptyMedia(variant = EmptyMediaVariant.Icon) {
+                    Icon(Icons.Default.Search, contentDescription = null)
+                }
+                EmptyTitle { Text("No results found") }
+                EmptyDescription { Text("Try adjusting your search or filters.") }
+            }
+            EmptyContent {
+                Button(onClick = {}) { Text("Clear filters") }
+            }
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Default media
+
+`EmptyMediaVariant.Default` adds only 8 dp of bottom padding and draws no background. Pass any content, such as an avatar, an image or a row of shapes.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="empty" variant="default-media" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="empty/default-media"
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Button
+import com.komoui.components.Empty
+import com.komoui.components.EmptyContent
+import com.komoui.components.EmptyDescription
+import com.komoui.components.EmptyHeader
+import com.komoui.components.EmptyMedia
+import com.komoui.components.EmptyTitle
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val styles = MaterialTheme.styles
+
+    Column(Modifier.width(350.dp)) {
+        Empty {
+            EmptyHeader {
+                EmptyMedia {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(styles.muted, styles.secondary, styles.border).forEach { color ->
+                            Box(Modifier.size(40.dp).background(color, CircleShape))
+                        }
+                    }
+                }
+                EmptyTitle { Text("No team members") }
+                EmptyDescription { Text("Invite people to start collaborating.") }
+            }
+            EmptyContent {
+                Button(onClick = {}) { Text("Invite members") }
+            }
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## With actions
+
+`EmptyContent` is a centered column with 16 dp between its children, up to 384 dp wide. Put a `Row` inside it to place several actions side by side.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="empty" variant="with-actions" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="empty/with-actions"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.Empty
+import com.komoui.components.EmptyContent
+import com.komoui.components.EmptyDescription
+import com.komoui.components.EmptyHeader
+import com.komoui.components.EmptyMedia
+import com.komoui.components.EmptyMediaVariant
+import com.komoui.components.EmptyTitle
+
+@Composable
+fun Example() {
+    Column(Modifier.width(350.dp)) {
+        Empty {
+            EmptyHeader {
+                EmptyMedia(variant = EmptyMediaVariant.Icon) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                }
+                EmptyTitle { Text("No projects yet") }
+                EmptyDescription { Text("Create a project or import one.") }
+            }
+            EmptyContent {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {}) { Text("Create") }
+                    Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Import") }
+                }
+            }
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Outline
+
+`Empty` draws no border of its own. Apply `Modifier.border` to the container that wraps it to frame the empty state.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="empty" variant="outline" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="empty/outline"
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.Empty
+import com.komoui.components.EmptyContent
+import com.komoui.components.EmptyDescription
+import com.komoui.components.EmptyHeader
+import com.komoui.components.EmptyMedia
+import com.komoui.components.EmptyMediaVariant
+import com.komoui.components.EmptyTitle
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    Column(
+        Modifier
+            .width(350.dp)
+            .border(1.dp, MaterialTheme.styles.border, RoundedCornerShape(12.dp))
+    ) {
+        Empty {
+            EmptyHeader {
+                EmptyMedia(variant = EmptyMediaVariant.Icon) {
+                    Icon(Icons.Default.Favorite, contentDescription = null)
+                }
+                EmptyTitle { Text("No favorites") }
+                EmptyDescription { Text("Items you favorite show up here.") }
+            }
+            EmptyContent {
+                Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Browse items") }
+            }
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Empty`
+
+A centered column that fills the available width, with 24 dp of padding and 24 dp between its children.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the container. |
+| `content` | `@Composable ColumnScope.() -> Unit` | | The empty state content, typically an `EmptyHeader` and an `EmptyContent`. |
+
+### `EmptyHeader`
+
+A centered column up to 384 dp wide, with 8 dp between its children.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the header. |
+| `content` | `@Composable ColumnScope.() -> Unit` | | The header content: media, title and description. |
+
+### `EmptyMedia`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the media container. |
+| `variant` | `EmptyMediaVariant` | `EmptyMediaVariant.Default` | How the media is presented. |
+| `content` | `@Composable BoxScope.() -> Unit` | | The media. With `Icon`, it is centered in the square and its content color is the foreground color. |
+
+### `EmptyMediaVariant`
+
+| Value | Description |
+|---|---|
+| `Default` | Passes the content through with 8 dp of bottom padding. |
+| `Icon` | Wraps the content in a 40 dp rounded square with a muted background. |
+
+### `EmptyTitle`
+
+Applies the `titleLarge` text style in the foreground color, with medium weight and -0.2 sp letter spacing.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the title. |
+| `content` | `@Composable () -> Unit` | | The title, typically a `Text`. |
+
+### `EmptyDescription`
+
+Applies the `body` text style in the muted foreground color, with a 22 sp line height.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the description. |
+| `content` | `@Composable () -> Unit` | | The description, typically a `Text`. |
+
+### `EmptyContent`
+
+A centered column that fills the available width up to 384 dp, with 16 dp between its children.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the content section. |
+| `content` | `@Composable ColumnScope.() -> Unit` | | The actions, such as buttons or inputs. |

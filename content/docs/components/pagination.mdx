@@ -1,0 +1,149 @@
+---
+title: Pagination
+description: Page navigation with previous and next buttons, numbered pages and ellipsis gaps.
+---
+
+`Pagination` shows a previous button, page numbers and a next button. The current page is an outline button. Pages are 1-based. When there are more pages than fit, gaps collapse into an ellipsis. A gap of exactly one page shows that page instead of an ellipsis, so the number of slots stays the same as you move through the pages.
+
+The previous and next labels and the page announcement for screen readers come from `KomoStrings`. See [Theming](/docs/theming) to translate them.
+
+## Basic usage
+
+Without `page`, `Pagination` keeps its own state, starting at `initialPage`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="pagination" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="pagination/default"
+import androidx.compose.runtime.Composable
+import com.komoui.components.Pagination
+
+@Composable
+fun Example() {
+    Pagination(pageCount = 5)
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Controlled
+
+Pass a non-null `page` and update it in `onPageChange`. Tapping the current page does nothing, so `onPageChange` never fires with an unchanged page.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="pagination" variant="controlled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="pagination/controlled"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Pagination
+
+@Composable
+fun Example() {
+    var page by remember { mutableStateOf(2) }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Pagination(pageCount = 5, page = page, onPageChange = { page = it })
+        Text("Page $page of 5")
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Many pages
+
+`siblingCount` is the number of pages on each side of the current page, and `boundaryCount` is the number of pages always shown at each end. With the defaults of 1 and 1, the row has up to 9 slots: 7 pages or ellipses plus the two arrows. At 36 dp per slot and 4 dp between slots, that is about 356 dp. Set `siblingCount = 0` for a narrower row, 7 slots and about 276 dp.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="pagination" variant="many-pages" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="pagination/many-pages"
+import androidx.compose.runtime.Composable
+import com.komoui.components.Pagination
+
+@Composable
+fun Example() {
+    // siblingCount = 0 keeps the row at 7 slots, so it fits a phone.
+    Pagination(pageCount = 20, initialPage = 10, siblingCount = 0)
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Disabled
+
+`enabled = false` disables every button.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="pagination" variant="disabled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="pagination/disabled"
+import androidx.compose.runtime.Composable
+import com.komoui.components.Pagination
+
+@Composable
+fun Example() {
+    Pagination(pageCount = 5, initialPage = 3, enabled = false)
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Pagination`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pageCount` | `Int` | | Total number of pages. When 0 or less, nothing is drawn. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the row. |
+| `page` | `Int?` | `null` | Controlled current page. Leave null for uncontrolled mode. |
+| `initialPage` | `Int` | `1` | Starting page in uncontrolled mode. |
+| `onPageChange` | `((Int) -> Unit)?` | `null` | Called with the new page when the user picks one. |
+| `enabled` | `Boolean` | `true` | When false, all buttons are disabled. |
+| `siblingCount` | `Int` | `1` | Pages shown on each side of the current page. |
+| `boundaryCount` | `Int` | `1` | Pages always shown at the start and end. At least 1. |
+
+Page values outside `1..pageCount` are coerced into that range.
+
+For tables, `DataTable` uses `Pagination` as its default pager. See [Data Table](/docs/components/data-table).

@@ -1,0 +1,146 @@
+---
+title: Hover Card
+description: A rich card that previews content for its trigger, shown on pointer hover and on long-press.
+---
+
+`HoverCard` wraps a trigger and shows a card next to it. The card is 256 dp wide, with the same surface as [Popover](/docs/components/popover): the theme's `popover` background, a 1 dp border and a shadow. Its content is a `ColumnScope`, drawn in the body text style.
+
+The card opens after `openDelayMillis` of hover and closes `closeDelayMillis` after the pointer has left both the trigger and the card, so the pointer can travel from the trigger onto the card. On touch, a long-press opens it at once and a tap outside closes it. The card flips above the trigger when there is no room below. It only observes pointer events on the trigger, so a clickable trigger keeps working.
+
+For a short text hint, use [Tooltip](/docs/components/tooltip).
+
+## Basic usage
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="hover-card" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="hover-card/default"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.HoverCard
+
+@Composable
+fun Example() {
+    HoverCard(
+        card = {
+            Text("KomoUI", fontWeight = FontWeight.SemiBold)
+            Text("A Compose Multiplatform UI library inspired by shadcn/ui.")
+        },
+    ) {
+        Button(onClick = {}, variant = ButtonVariant.Link) { Text("@komoui") }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Alignment
+
+`alignment` places the card relative to the trigger. `PopupAlignment.Center` is the default. `PopupAlignment.Start` lines the card's start edge up with the trigger's.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="hover-card" variant="start-aligned" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="hover-card/start-aligned"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.HoverCard
+import com.komoui.utils.PopupAlignment
+
+@Composable
+fun Example() {
+    HoverCard(
+        card = {
+            Text("KomoUI", fontWeight = FontWeight.SemiBold)
+            Text("A Compose Multiplatform UI library inspired by shadcn/ui.")
+        },
+        alignment = PopupAlignment.Start,
+    ) {
+        Button(onClick = {}, variant = ButtonVariant.Link) { Text("@komoui") }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Delays
+
+Set `openDelayMillis` to 0 to open as soon as the pointer enters. Lower `closeDelayMillis` to close sooner.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="hover-card" variant="instant" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="hover-card/instant"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.HoverCard
+
+@Composable
+fun Example() {
+    HoverCard(
+        card = {
+            Text("KomoUI", fontWeight = FontWeight.SemiBold)
+            Text("A Compose Multiplatform UI library inspired by shadcn/ui.")
+        },
+        openDelayMillis = 0,
+        closeDelayMillis = 100,
+    ) {
+        Button(onClick = {}, variant = ButtonVariant.Link) { Text("@komoui") }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `HoverCard`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `card` | `@Composable ColumnScope.() -> Unit` | | The card body, in a 256 dp wide column. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the trigger wrapper. |
+| `enabled` | `Boolean` | `true` | When false, the card never shows. |
+| `openDelayMillis` | `Long` | `700` | Hover time before the card opens. |
+| `closeDelayMillis` | `Long` | `300` | Time the pointer may be away from the trigger and card before it closes. |
+| `alignment` | `PopupAlignment` | `PopupAlignment.Center` | Horizontal alignment of the card relative to the trigger. |
+| `content` | `@Composable () -> Unit` | | The trigger the card is anchored to. |
+
+### `PopupAlignment`
+
+Import it from `com.komoui.utils`.
+
+| Value | Description |
+|---|---|
+| `Start` | The card's start edge lines up with the trigger's start edge. |
+| `Center` | The card is centered on the trigger. |

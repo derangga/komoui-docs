@@ -1,0 +1,172 @@
+---
+title: Button Group
+description: Joins buttons edge to edge in a row or a column, with corner shapes set by each button's position.
+---
+
+`ButtonGroup` lays buttons out side by side or stacked and gives each one a corner shape from its position. The first and last items keep their outer corners, and middle items are square. Neighbors overlap by 1 dp, so outline buttons share a single border line.
+
+Declare each member with `item Ellipsis`. An item should contain just the button.
+
+Inside a group, a `Button` or `IconButton` skips its 48 dp minimum touch target so the items touch. An explicit `shape` on a button still wins over the group's shape.
+
+## Basic usage
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="button-group" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="button-group/default"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Button
+import com.komoui.components.ButtonGroup
+import com.komoui.components.ButtonVariant
+
+@Composable
+fun Example() {
+    ButtonGroup {
+        item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Archive") } }
+        item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Report") } }
+        item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Snooze") } }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Vertical
+
+Set `orientation = ButtonGroupOrientation.Vertical` to stack the items. The first item keeps its top corners and the last keeps its bottom corners.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="button-group" variant="vertical" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="button-group/vertical"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Button
+import com.komoui.components.ButtonGroup
+import com.komoui.components.ButtonGroupOrientation
+import com.komoui.components.ButtonVariant
+
+@Composable
+fun Example() {
+    ButtonGroup(orientation = ButtonGroupOrientation.Vertical) {
+        item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Top") } }
+        item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Middle") } }
+        item { Button(onClick = {}, variant = ButtonVariant.Outline) { Text("Bottom") } }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## With an icon button
+
+Use `IconButton` for a compact member, such as a menu trigger next to a main action. Give its `Icon` a `contentDescription`. An `IconButton` is 36 dp tall and a default `Button` is 40 dp, so pair it with `ButtonSize.Sm` (36 dp) to keep the heights equal.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="button-group" variant="with-icon-button" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="button-group/with-icon-button"
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Button
+import com.komoui.components.ButtonGroup
+import com.komoui.components.ButtonSize
+import com.komoui.components.ButtonVariant
+import com.komoui.components.IconButton
+
+@Composable
+fun Example() {
+    ButtonGroup {
+        item { Button(onClick = {}, variant = ButtonVariant.Outline, size = ButtonSize.Sm) { Text("Follow") } }
+        item {
+            IconButton(onClick = {}, variant = ButtonVariant.Outline) {
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "More options")
+            }
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Mixed variants
+
+Items can use different variants.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="button-group" variant="mixed-variants" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="button-group/mixed-variants"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Button
+import com.komoui.components.ButtonGroup
+import com.komoui.components.ButtonVariant
+
+@Composable
+fun Example() {
+    ButtonGroup {
+        item { Button(onClick = {}) { Text("Save") } }
+        item { Button(onClick = {}, variant = ButtonVariant.Secondary) { Text("Draft") } }
+        item { Button(onClick = {}, variant = ButtonVariant.Destructive) { Text("Delete") } }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `ButtonGroup`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the group. |
+| `orientation` | `ButtonGroupOrientation` | `ButtonGroupOrientation.Horizontal` | Row or column. |
+| `content` | `ButtonGroupScope.() -> Unit` | | Declares the items with `item`. This lambda is not `@Composable`. |
+
+### `ButtonGroupScope`
+
+| Member | Description |
+|---|---|
+| `item(content)` | Adds one member, usually a `Button` or `IconButton`. |
+
+### `ButtonGroupOrientation`
+
+| Value | Description |
+|---|---|
+| `Horizontal` | Items sit side by side. Only the first and last keep their start and end corners. |
+| `Vertical` | Items are stacked. Only the first and last keep their top and bottom corners. |

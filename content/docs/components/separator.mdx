@@ -1,0 +1,149 @@
+---
+title: Separator
+description: A thin line that visually divides content, horizontal or vertical, with a custom color and thickness.
+---
+
+`Separator` draws a thin line to divide content. It is decorative only and exposes no semantics to accessibility services. The line uses the theme's `border` color and is 1 dp thick by default.
+
+## Basic usage
+
+A horizontal separator fills the available width and is `thickness` tall. Add padding through `modifier` to space it from the content around it.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="separator" variant="horizontal" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="separator/horizontal"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Separator
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    Column(modifier = Modifier.width(280.dp)) {
+        Text("KomoUI")
+        Text("Compose components inspired by shadcn/ui.", color = MaterialTheme.styles.mutedForeground)
+        Separator(modifier = Modifier.padding(vertical = 16.dp))
+        Text("Docs, components and themes.")
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Vertical
+
+`SeparatorOrientation.Vertical` fills the maximum height of its parent and is `thickness` wide. The parent must give it a bounded height, for example `Row(Modifier.height(24.dp))` or `Row(Modifier.height(IntrinsicSize.Min))`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="separator" variant="vertical" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="separator/vertical"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Separator
+import com.komoui.components.SeparatorOrientation
+
+@Composable
+fun Example() {
+    Row(
+        modifier = Modifier.height(24.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Blog")
+        Separator(orientation = SeparatorOrientation.Vertical)
+        Text("Docs")
+        Separator(orientation = SeparatorOrientation.Vertical)
+        Text("Source")
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Custom color and thickness
+
+`color` and `thickness` change the line.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="separator" variant="custom" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="separator/custom"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Separator
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    Column(modifier = Modifier.width(280.dp)) {
+        Text("Overview")
+        Separator(
+            modifier = Modifier.padding(vertical = 12.dp),
+            color = MaterialTheme.styles.primary,
+            thickness = 4.dp,
+        )
+        Text("Details")
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Separator`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the separator. |
+| `orientation` | `SeparatorOrientation` | `SeparatorOrientation.Horizontal` | Direction the line runs in. |
+| `color` | `Color` | `MaterialTheme.styles.border` | Line color. |
+| `thickness` | `Dp` | `1.dp` | Line thickness. |
+
+### `SeparatorOrientation`
+
+| Value | Description |
+|---|---|
+| `Horizontal` | Fills the available width. Height is `thickness`. |
+| `Vertical` | Fills the available height. Width is `thickness`. |

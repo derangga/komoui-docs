@@ -8,7 +8,7 @@ description: Low-level table primitives plus a typed DataTable with sorting, row
 This page documents two layers that ship from the same `Table.kt` source:
 
 - **Table primitives**: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`. Use these when you want full control over layout, custom headers, or non-rectangular data.
-- **`DataTable<T>`**: a typed, batteries-included data table. It handles sorting, optional checkbox selection, and numbered pagination with an optional rows-per-page picker. Each piece of state is uncontrolled by default and can be controlled when you pass a value, and a slot lets you swap in a custom pagination UI.
+- **`DataTable<T>`**: a typed, batteries-included data table. It handles sorting, optional checkbox selection, and numbered pagination with an optional rows-per-page picker. Each piece of state is uncontrolled by default and can be controlled when you pass a value, and a slot lets you swap in a custom pagination UI. The default pager is [Pagination](/docs/components/pagination).
 
 Both layers share the same horizontal-scroll model: the table is **not** shrunk to viewport on mobile. Declare each column's width as a fixed `Dp` and the wrapper will scroll horizontally when needed. Header and body cells in the same column must share the same `Modifier.width(...)` so the columns line up.
 

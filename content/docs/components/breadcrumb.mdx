@@ -1,0 +1,130 @@
+---
+title: Breadcrumb
+description: A navigation trail that shows where the user is in a hierarchy, with an ellipsis menu for long trails.
+---
+
+`Breadcrumb` renders a trail of `BreadcrumbItem`s with a separator between them. Links use the muted color and turn to the foreground color on hover or press. The last item is the current page. It uses the foreground color, is not clickable, and screen readers announce it as "Current page". A trail that is too wide wraps onto further lines.
+
+An item with `onClick = null` is plain text, not a link.
+
+## Basic usage
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="breadcrumb" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="breadcrumb/default"
+import androidx.compose.runtime.Composable
+import com.komoui.components.Breadcrumb
+import com.komoui.components.BreadcrumbItem
+
+@Composable
+fun Example() {
+    Breadcrumb(
+        items = listOf(
+            BreadcrumbItem("Home", onClick = {}),
+            BreadcrumbItem("Components", onClick = {}),
+            BreadcrumbItem("Breadcrumb"),
+        ),
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Collapsed
+
+Set `maxVisibleItems` to collapse a long trail. The first item and the last `maxVisibleItems - 2` items stay visible, and an ellipsis stands in for the middle. Tapping the ellipsis opens a menu of the hidden items. A hidden item without `onClick` is disabled in the menu. Values below 3 behave as 3, so the first and last items always show.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="breadcrumb" variant="collapsed" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="breadcrumb/collapsed"
+import androidx.compose.runtime.Composable
+import com.komoui.components.Breadcrumb
+import com.komoui.components.BreadcrumbItem
+
+@Composable
+fun Example() {
+    Breadcrumb(
+        items = listOf(
+            BreadcrumbItem("Home", onClick = {}),
+            BreadcrumbItem("Docs", onClick = {}),
+            BreadcrumbItem("Components", onClick = {}),
+            BreadcrumbItem("Forms", onClick = {}),
+            BreadcrumbItem("Breadcrumb"),
+        ),
+        maxVisibleItems = 3,
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Custom separator
+
+`separator` takes any composable. It is drawn in the muted foreground color. The default is a 16 dp chevron.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="breadcrumb" variant="custom-separator" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="breadcrumb/custom-separator"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Breadcrumb
+import com.komoui.components.BreadcrumbItem
+
+@Composable
+fun Example() {
+    Breadcrumb(
+        items = listOf(
+            BreadcrumbItem("Home", onClick = {}),
+            BreadcrumbItem("Components", onClick = {}),
+            BreadcrumbItem("Breadcrumb"),
+        ),
+        separator = { Text("/") },
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Breadcrumb`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `items` | `List<BreadcrumbItem>` | | The trail, root first. The last item is the current page. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the trail. |
+| `maxVisibleItems` | `Int` | `Int.MAX_VALUE` | Most slots to show before collapsing. The ellipsis counts as one slot. |
+| `separator` | `@Composable () -> Unit` | a chevron icon | Content drawn between items. |
+
+### `BreadcrumbItem`
+
+| Field | Type | Description |
+|---|---|---|
+| `label` | `String` | Text shown for the entry. |
+| `onClick` | `(() -> Unit)?` | Called when the entry is tapped. When null the entry is plain text. Ignored for the last entry. |
+
+The accessibility labels "Current page" and "More" come from `KomoStrings`. See [Theming](/docs/theming) to translate them.

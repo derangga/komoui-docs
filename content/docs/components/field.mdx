@@ -1,0 +1,228 @@
+---
+title: Field
+description: Wraps a form control with a label above it and a description or error message below it.
+---
+
+`Field` lays out a [Label](/docs/components/label), your control and one line of supporting text in a `Column`. The control can be an `Input`, `Textarea`, `Select`, `Combobox`, `DatePicker` or any other composable. When `error` is set, it replaces `description` and uses the error color.
+
+`Field` does not pass `error` or `enabled` to the control. Set `isError` and `enabled` on the control yourself, as the examples below do.
+
+## Basic usage
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="field" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="field/default"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Field
+import com.komoui.components.Input
+
+@Composable
+fun Example() {
+    var username by remember { mutableStateOf("") }
+
+    Field(
+        label = "Username",
+        description = "This is your public display name.",
+        modifier = Modifier.width(300.dp),
+    ) {
+        Input(
+            value = username,
+            onValueChange = { username = it },
+            placeholder = "komoui",
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Required
+
+Set `required = true` to add the label's asterisk.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="field" variant="required" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="field/required"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Field
+import com.komoui.components.Input
+
+@Composable
+fun Example() {
+    var email by remember { mutableStateOf("") }
+
+    Field(
+        label = "Email",
+        description = "We'll only use it to send receipts.",
+        required = true,
+        modifier = Modifier.width(300.dp),
+    ) {
+        Input(
+            value = email,
+            onValueChange = { email = it },
+            placeholder = "you@example.com",
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Error
+
+Pass a message to `error`. It replaces `description` while it is non-null. Clear it by passing `null`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="field" variant="with-error" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="field/with-error"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Field
+import com.komoui.components.Input
+
+@Composable
+fun Example() {
+    var email by remember { mutableStateOf("not-an-email") }
+    val invalid = "@" !in email
+
+    Field(
+        label = "Email",
+        description = "We'll only use it to send receipts.",
+        error = if (invalid) "Enter a valid email address." else null,
+        required = true,
+        modifier = Modifier.width(300.dp),
+    ) {
+        // Field does not pass the error to the control, so set isError here too.
+        Input(
+            value = email,
+            onValueChange = { email = it },
+            isError = invalid,
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Disabled
+
+`enabled = false` dims the label. The control stays interactive unless you disable it too.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="field" variant="disabled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="field/disabled"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Field
+import com.komoui.components.Input
+
+@Composable
+fun Example() {
+    Field(
+        label = "Organization",
+        description = "Only an owner can change this.",
+        enabled = false,
+        modifier = Modifier.width(300.dp),
+    ) {
+        // Field does not pass enabled to the control, so set it here too.
+        Input(
+            value = "KomoUI",
+            onValueChange = {},
+            enabled = false,
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Field`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the container. |
+| `label` | `String?` | `null` | Label text shown above the control. |
+| `description` | `String?` | `null` | Helper text shown below the control. |
+| `error` | `String?` | `null` | Error message. When non-null it replaces `description`. |
+| `required` | `Boolean` | `false` | Adds an asterisk to the label. |
+| `enabled` | `Boolean` | `true` | When false, the label is dimmed. Does not change the control. |
+| `colors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the description and error text. |
+| `content` | `@Composable () -> Unit` | | The control being wrapped. |
+
+### `FieldColors`
+
+| Field | Type | Description |
+|---|---|---|
+| `text` | `Color` | Color of the entered or selected value. Used by Select, Combobox and the pickers. |
+| `placeholder` | `Color` | Placeholder color. Used by Select, Combobox and the pickers. |
+| `border` | `Color` | Border color at rest. |
+| `focusedBorder` | `Color` | Border color while focused or open. |
+| `errorBorder` | `Color` | Border color in the error state. |
+| `supportingText` | `Color` | Color of the description. |
+| `errorSupportingText` | `Color` | Color of the error message. |
+
+`Field` reads only `supportingText` and `errorSupportingText`. The other fields exist because `FieldColors` is shared with `Select`, `Combobox` and `DatePicker`.
+
+### `KomoFieldDefaults`
+
+| Member | Description |
+|---|---|
+| `Height` | The minimum height of a single-line form field, 48 dp. |
+| `colors()` | Returns the default `FieldColors` for the current theme. |
+| `colors(overrides)` | Returns the defaults changed by `overrides`. Use `copy(...)` inside the lambda. |

@@ -1,0 +1,173 @@
+---
+title: Kbd
+description: A small keyboard-key chip for showing shortcut hints, with a group that lays several chips out in a row.
+---
+
+`Kbd` shows one key as a chip with the theme's `muted` background, a `radius.sm` corner and `mutedForeground` text in the `labelMedium` style. `KbdGroup` places several chips in a row with 4 dp between them. Both are display only: they handle no key events, so wire the shortcut itself separately.
+
+## Basic usage
+
+Pass the key label as `text`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="kbd" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="kbd/default"
+import androidx.compose.runtime.Composable
+import com.komoui.components.Kbd
+
+@Composable
+fun Example() {
+    Kbd("Ctrl")
+}
+```
+
+</Tab>
+
+</Tabs>
+
+The chip is at least 20 sp square. At the default font scale that is 20 dp, and it grows with the font scale. A single character such as `K` fills the square, and a longer label such as `Ctrl` makes the chip wider. The label never wraps: it stays on one line and is clipped if the chip is constrained to less width than the label needs.
+
+## Key combinations
+
+`KbdGroup` is a `Row` with 4 dp spacing and centered vertical alignment. Its content is a `RowScope`, so it holds `Kbd` chips and other composables, such as a `Text` with a `+` between keys.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="kbd" variant="group" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="kbd/group"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Kbd
+import com.komoui.components.KbdGroup
+
+@Composable
+fun Example() {
+    KbdGroup {
+        Kbd("Ctrl")
+        Text("+")
+        Kbd("K")
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Inside a button
+
+A `Button` content slot is a row with no spacing, so add a `Spacer` between the label and the `KbdGroup`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="kbd" variant="in-button" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="kbd/in-button"
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.Kbd
+import com.komoui.components.KbdGroup
+
+@Composable
+fun Example() {
+    Button(onClick = {}, variant = ButtonVariant.Outline) {
+        Text("Search")
+        Spacer(Modifier.width(8.dp))
+        KbdGroup {
+            Kbd("Ctrl")
+            Kbd("K")
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Inside an input group
+
+Pass a `KbdGroup` as `trailing` to hint at a shortcut that focuses the field. See [Input Group](/docs/components/input-group) for the other addons. `InputGroup` fills the width it is given, so the example sets a 300 dp width.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="kbd" variant="in-input-group" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="kbd/in-input-group"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.InputGroup
+import com.komoui.components.Kbd
+import com.komoui.components.KbdGroup
+
+@Composable
+fun Example() {
+    var query by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.width(300.dp)) {
+        InputGroup(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = "Search",
+            trailing = {
+                KbdGroup {
+                    Kbd("Ctrl")
+                    Kbd("K")
+                }
+            },
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Kbd`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `text` | `String` | | The key label |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the chip |
+
+### `KbdGroup`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the row |
+| `content` | `@Composable RowScope.() -> Unit` | | The `Kbd` chips, or separators such as a `+` `Text`, to place in the row |

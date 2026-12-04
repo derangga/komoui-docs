@@ -1,0 +1,196 @@
+---
+title: Time Picker
+description: A time field that opens a popup with hour, minute and AM/PM columns, in 12-hour or 24-hour format.
+---
+
+`TimePicker` shares its trigger field, popup and error state with [DatePicker](/docs/components/date-picker). Tapping the field opens a popup with an hour column, a minute column and, in 12-hour mode, an AM/PM column.
+
+`onTimeSelected` fires on every tap, so the popup stays open until the user clicks outside it. A column the user has not tapped keeps its value from `selectedTime`. When `selectedTime` is null, hour is 0 and minute is 0, which is 12:00 AM.
+
+Times are `kotlinx.datetime.LocalTime`. KomoUI exposes `kotlinx-datetime` as an `api` dependency, so you do not need to declare it. On Android below API 26, enable [core library desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring).
+
+## Basic usage
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="time-picker" variant="default" live height={360} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="time-picker/default"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.TimePicker
+import kotlinx.datetime.LocalTime
+
+@Composable
+fun Example() {
+    var time by remember { mutableStateOf<LocalTime?>(null) }
+
+    TimePicker(
+        selectedTime = time,
+        onTimeSelected = { time = it },
+        modifier = Modifier.width(240.dp),
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## 24-hour format
+
+Set `is24Hour = true` to show `HH:mm` and remove the AM/PM column.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="time-picker" variant="twenty-four-hour" live height={360} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="time-picker/twenty-four-hour"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.TimePicker
+import kotlinx.datetime.LocalTime
+
+@Composable
+fun Example() {
+    var time by remember { mutableStateOf<LocalTime?>(LocalTime(14, 30)) }
+
+    TimePicker(
+        selectedTime = time,
+        onTimeSelected = { time = it },
+        is24Hour = true,
+        modifier = Modifier.width(240.dp),
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Minute step
+
+`minuteStep` sets the spacing of the minute column. It must divide 60, such as 1, 5, 15 or 30. Any other value throws `IllegalArgumentException`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="time-picker" variant="minute-step" live height={360} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="time-picker/minute-step"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.TimePicker
+import kotlinx.datetime.LocalTime
+
+@Composable
+fun Example() {
+    var time by remember { mutableStateOf<LocalTime?>(null) }
+
+    TimePicker(
+        selectedTime = time,
+        onTimeSelected = { time = it },
+        minuteStep = 15,
+        placeholder = "Pick a meeting time",
+        modifier = Modifier.width(240.dp),
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Icon and error
+
+`leadingIcon` and `trailingIcon` take composables. `isError` draws the error border, and `supportingText` shows a message below the field.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="time-picker" variant="with-icon-and-error" live height={360} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="time-picker/with-icon-and-error"
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.TimePicker
+import kotlinx.datetime.LocalTime
+
+@Composable
+fun Example() {
+    var time by remember { mutableStateOf<LocalTime?>(null) }
+
+    TimePicker(
+        selectedTime = time,
+        onTimeSelected = { time = it },
+        leadingIcon = { Icon(Icons.Default.AccessTime, contentDescription = null) },
+        isError = time == null,
+        supportingText = if (time == null) "Pick a time to continue." else null,
+        modifier = Modifier.width(280.dp),
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `TimePicker`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `onTimeSelected` | `(LocalTime) -> Unit` | | Called with the new time after any hour, minute or period tap. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the field. |
+| `selectedTime` | `LocalTime?` | `null` | The current value. When null, the placeholder shows. |
+| `is24Hour` | `Boolean` | `false` | `HH:mm` without a period column when true, `h:mm AM/PM` when false. |
+| `minuteStep` | `Int` | `1` | Spacing of the minute column. Must divide 60. |
+| `placeholder` | `String` | `"Pick a time"` | Text shown while `selectedTime` is null. |
+| `enabled` | `Boolean` | `true` | Whether the field opens the popup. |
+| `isError` | `Boolean` | `false` | Draws the error border and supporting text color. |
+| `supportingText` | `String?` | `null` | Message shown below the field. |
+| `fieldColors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the field. See [Field](/docs/components/field#fieldcolors). |
+| `leadingIcon` | `@Composable (() -> Unit)?` | `null` | Content at the start of the field. |
+| `trailingIcon` | `@Composable (() -> Unit)?` | `null` | Content at the end of the field. |

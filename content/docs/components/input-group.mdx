@@ -1,0 +1,192 @@
+---
+title: Input Group
+description: A single bordered input with text, icon or button addons at its start and end.
+---
+
+`InputGroup` is an [Input](/docs/components/input) with addons. The border, focus ring and error color belong to the whole group, so an addon looks like part of the field. An addon is an `Icon`, an `InputGroupText` or an `InputGroupButton`. Plain icons use the muted foreground color, and all addons dim when the group is disabled.
+
+## Text addons
+
+Use `InputGroupText` for a prefix or suffix such as `https://` or `.com`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="input-group" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="input-group/default"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.InputGroup
+import com.komoui.components.InputGroupText
+
+@Composable
+fun Example() {
+    var site by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.width(300.dp)) {
+        InputGroup(
+            value = site,
+            onValueChange = { site = it },
+            placeholder = "komoui",
+            leading = { InputGroupText("https://") },
+            trailing = { InputGroupText(".com") },
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Icon and button addons
+
+An `InputGroupButton` is a ghost icon button, 28 dp square. It drops the usual 48 dp minimum touch target so it fits the 48 dp field. Give its `Icon` a `contentDescription`, because the button has no text.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="input-group" variant="with-icon" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="input-group/with-icon"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.InputGroup
+import com.komoui.components.InputGroupButton
+
+@Composable
+fun Example() {
+    var query by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.width(300.dp)) {
+        InputGroup(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = "Search components",
+            leading = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailing = {
+                if (query.isNotEmpty()) {
+                    InputGroupButton(onClick = { query = "" }) {
+                        Icon(Icons.Default.Close, contentDescription = "Clear")
+                    }
+                }
+            },
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Disabled
+
+`enabled = false` disables the text field and every addon. An `InputGroupButton` inside a disabled group cannot be clicked.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="input-group" variant="disabled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="input-group/disabled"
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.InputGroup
+import com.komoui.components.InputGroupText
+
+@Composable
+fun Example() {
+    Column(modifier = Modifier.width(300.dp)) {
+        InputGroup(
+            value = "100",
+            onValueChange = {},
+            enabled = false,
+            leading = { InputGroupText("$") },
+            trailing = { InputGroupText("USD") },
+        )
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Password and output transformation
+
+`InputGroup` takes the same `textObfuscationMode` and `outputTransformation` parameters as `Input`. `outputTransformation` is ignored when `textObfuscationMode` is set. See [Input](/docs/components/input#password).
+
+## API reference
+
+### `InputGroup`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `value` | `String` | | The current text. |
+| `onValueChange` | `(String) -> Unit` | | Called when the text changes. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the group. |
+| `leading` | `(@Composable RowScope.() -> Unit)?` | `null` | Addon before the text. |
+| `trailing` | `(@Composable RowScope.() -> Unit)?` | `null` | Addon after the text. |
+| `placeholder` | `String` | `""` | Text shown while the input is empty. |
+| `enabled` | `Boolean` | `true` | Whether the input and its addons are enabled. |
+| `readOnly` | `Boolean` | `false` | Whether the text can be selected but not edited. |
+| `isError` | `Boolean` | `false` | Draws the error border. |
+| `singleLine` | `Boolean` | `true` | Whether the input stays on one line. |
+| `outputTransformation` | `OutputTransformation?` | `null` | Changes how the text is displayed without changing `value`. |
+| `keyboardOptions` | `KeyboardOptions` | `KeyboardOptions.Default` | Software keyboard options. |
+| `keyboardActions` | `KeyboardActions` | `KeyboardActions.Default` | Callbacks for IME actions. |
+| `variant` | `InputVariant` | `InputVariant.Outlined` | `Outlined` or `Underlined`. |
+| `supportingText` | `@Composable (() -> Unit)?` | `null` | Content shown below the group. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Source of interaction events. |
+| `focusRequester` | `FocusRequester?` | `null` | Lets you focus the field from code. |
+| `textObfuscationMode` | `TextObfuscationMode?` | `null` | When set, the field is a password field. |
+
+`InputGroup` has no `colors` parameter. It always uses `InputDefaults.colors()`.
+
+### `InputGroupText`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `text` | `String` | | The text to show. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the text. |
+
+### `InputGroupButton`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | | Called when the button is clicked. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the button. |
+| `enabled` | `Boolean` | `true` | Whether the button is enabled. Always false when the group is disabled. |
+| `content` | `@Composable RowScope.() -> Unit` | | The icon to show. |

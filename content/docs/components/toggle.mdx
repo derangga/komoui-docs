@@ -1,0 +1,235 @@
+---
+title: Toggle
+description: A two-state button that is either pressed or not, with default and outline styles and three sizes.
+---
+
+`Toggle` is a button that stays pressed until it is tapped again. Pressed, it gets the theme's `accent` background and `accentForeground` content color. On hover it shows the `muted` background. The content slot is a `RowScope`, so you can place an icon and text side by side, with 8 dp between them. To join several toggles, use [Toggle Group](/docs/components/toggle-group).
+
+## Basic usage
+
+By default `Toggle` keeps its own state. `initialPressed` sets the starting state.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="toggle" variant="default" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="toggle/default"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Toggle
+
+@Composable
+fun Example() {
+    Toggle { Text("Bold") }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Outline
+
+`ToggleVariant.Outline` adds a 1 dp border in the theme's `input` color.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="toggle" variant="outline" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="toggle/outline"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Toggle
+import com.komoui.components.ToggleVariant
+
+@Composable
+fun Example() {
+    Toggle(variant = ToggleVariant.Outline) { Text("Italic") }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## With icon
+
+The content is a row, so an `Icon` and a `Text` sit next to each other.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="toggle" variant="with-icon" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="toggle/with-icon"
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Toggle
+
+@Composable
+fun Example() {
+    Toggle {
+        Icon(Icons.Default.Favorite, contentDescription = null)
+        Text("Like")
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Sizes
+
+The height is fixed per size and the width is at least the height. `Sm` is 32 dp, `Default` is 36 dp and `Lg` is 40 dp. Outside a group, the toggle also reserves a 48 dp touch target.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="toggle" variant="sizes" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="toggle/sizes"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Toggle
+import com.komoui.components.ToggleSize
+import com.komoui.components.ToggleVariant
+
+@Composable
+fun Example() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Toggle(variant = ToggleVariant.Outline, size = ToggleSize.Sm) { Text("Small") }
+        Toggle(variant = ToggleVariant.Outline, size = ToggleSize.Default) { Text("Default") }
+        Toggle(variant = ToggleVariant.Outline, size = ToggleSize.Lg) { Text("Large") }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Controlled
+
+Pass a non-null `pressed` to control the state. Only `pressed` drives the toggle then, so update it in `onPressedChange`.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="toggle" variant="controlled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="toggle/controlled"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Toggle
+
+@Composable
+fun Example() {
+    var pressed by remember { mutableStateOf(false) }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Toggle(pressed = pressed, onPressedChange = { pressed = it }) { Text("Bold") }
+        Text(if (pressed) "Bold is on" else "Bold is off")
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Disabled
+
+`enabled = false` dims the toggle to 50% and ignores taps.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="toggle" variant="disabled" live />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="toggle/disabled"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.Toggle
+
+@Composable
+fun Example() {
+    Toggle(enabled = false) { Text("Disabled") }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## API reference
+
+### `Toggle`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pressed` | `Boolean?` | `null` | Controlled state. Leave null for uncontrolled mode. |
+| `initialPressed` | `Boolean` | `false` | Starting state in uncontrolled mode. |
+| `onPressedChange` | `((Boolean) -> Unit)?` | `null` | Called with the requested state when the user taps the toggle. |
+| `modifier` | `Modifier` | `Modifier` | Modifier applied to the toggle. |
+| `variant` | `ToggleVariant` | `ToggleVariant.Default` | Visual style. |
+| `size` | `ToggleSize` | `ToggleSize.Default` | Height of the toggle. |
+| `shape` | `Shape` | `RoundedCornerShape(radius.md)` | Shape the toggle is clipped to. |
+| `enabled` | `Boolean` | `true` | When false, the toggle is dimmed and not interactive. |
+| `content` | `@Composable RowScope.() -> Unit` | | The label or icon, tinted with the toggle's content color. |
+
+### `ToggleVariant`
+
+| Value | Description |
+|---|---|
+| `Default` | Transparent background. |
+| `Outline` | Transparent background with a 1 dp border. |
+
+### `ToggleSize`
+
+| Value | Description |
+|---|---|
+| `Default` | 36 dp tall. |
+| `Sm` | 32 dp tall. |
+| `Lg` | 40 dp tall. |
