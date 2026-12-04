@@ -25,3 +25,10 @@ dist-ssr
 .env
 .mcp.json
 .wrangler/
+
+# Compose wasm previews
+previews/build
+previews/.gradle
+previews/.kotlin
+previews/src/commonMain/kotlin/Registry.kt
+public/previews

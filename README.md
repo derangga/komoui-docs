@@ -7,6 +7,8 @@ This is the documentation website for [KomoUI](https://github.com/derangga/komou
 - Clone the repository
 - Install the dependencies `bun install`
 - Run the project `bun run dev`
+- To see live component previews, run `bun run previews` first. It needs a JDK (`JAVA_HOME`, or the one bundled with an Android Studio installed in `~/Applications`)
+- After editing an example in `previews/`, run `bun run sync` to update the code on its docs page
 
 ## License
 

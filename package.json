@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "sync": "bun scripts/sync-examples.ts",
+    "previews": "bun scripts/build-previews.ts",
+    "build": "bun scripts/sync-examples.ts --check && vite build",
     "preview": "vite preview",
-    "deploy": "bun run build && wrangler deploy"
+    "test": "bun test scripts",
+    "deploy": "bun run previews && bun run build && wrangler deploy"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",

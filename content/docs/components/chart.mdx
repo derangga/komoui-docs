@@ -50,17 +50,18 @@ A bar chart for one or more series: grouped, stacked, vertical or horizontal. Ba
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="bar-basic" />
+<Preview name="chart" variant="bar-basic" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/bar-basic"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.BarChart
-import com.komoui.components.charts.BarSeries
 import com.komoui.components.charts.BarPoint
+import com.komoui.components.charts.BarSeries
 import com.komoui.themes.styles
 
 @Composable
@@ -97,43 +98,47 @@ Pass more than one `BarSeries` and bars are drawn side by side per x category. `
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="bar-grouped" />
+<Preview name="chart" variant="bar-grouped" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/bar-grouped"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.BarChart
 import com.komoui.components.charts.BarPoint
 import com.komoui.components.charts.BarSeries
 import com.komoui.themes.styles
 
-BarChart(
-    series = listOf(
-        BarSeries(
-            key = "desktop",
-            label = "Desktop",
-            color = MaterialTheme.styles.chart1,
-            points = listOf(
-                BarPoint("Jan", 186f), BarPoint("Feb", 305f), BarPoint("Mar", 237f),
-                BarPoint("Apr", 273f), BarPoint("May", 209f), BarPoint("Jun", 214f),
+@Composable
+fun Example() {
+    BarChart(
+        series = listOf(
+            BarSeries(
+                key = "desktop",
+                label = "Desktop",
+                color = MaterialTheme.styles.chart1,
+                points = listOf(
+                    BarPoint("Jan", 186f), BarPoint("Feb", 305f), BarPoint("Mar", 237f),
+                    BarPoint("Apr", 273f), BarPoint("May", 209f), BarPoint("Jun", 214f),
+                ),
+            ),
+            BarSeries(
+                key = "mobile",
+                label = "Mobile",
+                color = MaterialTheme.styles.chart2,
+                points = listOf(
+                    BarPoint("Jan", 80f), BarPoint("Feb", 200f), BarPoint("Mar", 120f),
+                    BarPoint("Apr", 190f), BarPoint("May", 130f), BarPoint("Jun", 140f),
+                ),
             ),
         ),
-        BarSeries(
-            key = "mobile",
-            label = "Mobile",
-            color = MaterialTheme.styles.chart2,
-            points = listOf(
-                BarPoint("Jan", 80f),  BarPoint("Feb", 200f), BarPoint("Mar", 120f),
-                BarPoint("Apr", 190f), BarPoint("May", 130f), BarPoint("Jun", 140f),
-            ),
-        ),
-    ),
-    showLegend = true,
-    chartHeight = 260.dp,
-)
+        showLegend = true,
+        chartHeight = 260.dp,
+    )
+}
 ```
 
 </Tab>
@@ -147,38 +152,42 @@ Set `showValueLabels = true` to draw each bar's value just past its end: above t
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="bar-labeled" />
+<Preview name="chart" variant="bar-labeled" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/bar-labeled"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.BarChart
 import com.komoui.components.charts.BarPoint
 import com.komoui.components.charts.BarSeries
 import com.komoui.themes.styles
 
-BarChart(
-    series = listOf(
-        BarSeries(
-            key = "visitors",
-            label = "Visitors",
-            color = MaterialTheme.styles.chart3,
-            points = listOf(
-                BarPoint("Jan", 186f),
-                BarPoint("Feb", 305f),
-                BarPoint("Mar", 237f),
-                BarPoint("Apr", 273f),
-                BarPoint("May", 209f),
-                BarPoint("Jun", 214f),
+@Composable
+fun Example() {
+    BarChart(
+        series = listOf(
+            BarSeries(
+                key = "visitors",
+                label = "Visitors",
+                color = MaterialTheme.styles.chart3,
+                points = listOf(
+                    BarPoint("Jan", 186f),
+                    BarPoint("Feb", 305f),
+                    BarPoint("Mar", 237f),
+                    BarPoint("Apr", 273f),
+                    BarPoint("May", 209f),
+                    BarPoint("Jun", 214f),
+                ),
             ),
         ),
-    ),
-    showValueLabels = true,
-    chartHeight = 240.dp,
-)
+        showValueLabels = true,
+        chartHeight = 240.dp,
+    )
+}
 ```
 
 </Tab>
@@ -192,38 +201,42 @@ Enable `scrollable = true` for dense data sets. The plot scrolls horizontally, t
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="bar-scrollable" assetExtension=".gif"/>
+<Preview name="chart" variant="bar-scrollable" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/bar-scrollable"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.BarChart
 import com.komoui.components.charts.BarPoint
 import com.komoui.components.charts.BarSeries
 import com.komoui.themes.styles
 
-val weeks = (1..24).map { "W$it" }
-val visits = listOf(
+private val weeks = (1..24).map { "W$it" }
+private val visits = listOf(
     120f, 145f, 132f, 168f, 192f, 174f, 205f, 188f,
     221f, 240f, 215f, 198f, 230f, 262f, 248f, 271f,
     290f, 275f, 302f, 318f, 295f, 311f, 340f, 358f,
 )
 
-BarChart(
-    series = listOf(
-        BarSeries(
-            key = "visits",
-            label = "Visits",
-            color = MaterialTheme.styles.chart2,
-            points = weeks.zip(visits).map { (w, v) -> BarPoint(w, v) },
+@Composable
+fun Example() {
+    BarChart(
+        series = listOf(
+            BarSeries(
+                key = "visits",
+                label = "Visits",
+                color = MaterialTheme.styles.chart2,
+                points = weeks.zip(visits).map { (w, v) -> BarPoint(w, v) },
+            ),
         ),
-    ),
-    scrollable = true,
-    chartHeight = 240.dp,
-)
+        scrollable = true,
+        chartHeight = 240.dp,
+    )
+}
 ```
 
 </Tab>
@@ -388,12 +401,12 @@ A line chart that connects points with a monotone cubic curve by default (`smoot
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="line-straight" />
+<Preview name="chart" variant="line-straight" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/line-straight"
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -423,6 +436,10 @@ fun Example() {
     )
 }
 ```
+
+</Tab>
+
+</Tabs>
 
 ### Straight segments
 
@@ -480,52 +497,52 @@ fun Example() {
 }
 ```
 
-</Tab>
-
-</Tabs>
-
 ### Multi-series with legend
 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="line-multi" />
+<Preview name="chart" variant="line-multi" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/line-multi"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.LineChart
 import com.komoui.components.charts.LinePoint
 import com.komoui.components.charts.LineSeries
 import com.komoui.themes.styles
 
-LineChart(
-    series = listOf(
-        LineSeries(
-            key = "desktop",
-            label = "Desktop",
-            color = MaterialTheme.styles.chart1,
-            points = listOf(
-                LinePoint("Jan", 186f), LinePoint("Feb", 305f), LinePoint("Mar", 237f),
-                LinePoint("Apr", 273f), LinePoint("May", 209f), LinePoint("Jun", 214f),
+@Composable
+fun Example() {
+    LineChart(
+        series = listOf(
+            LineSeries(
+                key = "desktop",
+                label = "Desktop",
+                color = MaterialTheme.styles.chart1,
+                points = listOf(
+                    LinePoint("Jan", 186f), LinePoint("Feb", 305f), LinePoint("Mar", 237f),
+                    LinePoint("Apr", 273f), LinePoint("May", 209f), LinePoint("Jun", 214f),
+                ),
+            ),
+            LineSeries(
+                key = "mobile",
+                label = "Mobile",
+                color = MaterialTheme.styles.chart2,
+                points = listOf(
+                    LinePoint("Jan", 80f), LinePoint("Feb", 200f), LinePoint("Mar", 120f),
+                    LinePoint("Apr", 190f), LinePoint("May", 130f), LinePoint("Jun", 140f),
+                ),
             ),
         ),
-        LineSeries(
-            key = "mobile",
-            label = "Mobile",
-            color = MaterialTheme.styles.chart2,
-            points = listOf(
-                LinePoint("Jan", 80f),  LinePoint("Feb", 200f), LinePoint("Mar", 120f),
-                LinePoint("Apr", 190f), LinePoint("May", 130f), LinePoint("Jun", 140f),
-            ),
-        ),
-    ),
-    showLegend = true,
-    chartHeight = 260.dp,
-)
+        showLegend = true,
+        chartHeight = 260.dp,
+    )
+}
 ```
 
 </Tab>
@@ -539,50 +556,54 @@ Set `scrollable = true` for dense time series. The y-axis stays pinned, and each
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="line-scrollable" assetExtension=".gif"/>
+<Preview name="chart" variant="line-scrollable" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/line-scrollable"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.LineChart
 import com.komoui.components.charts.LinePoint
 import com.komoui.components.charts.LineSeries
 import com.komoui.themes.styles
 
-val weeks = (1..24).map { "W$it" }
-val a = listOf(
+private val weeks = (1..24).map { "W$it" }
+private val desktop = listOf(
     120f, 145f, 132f, 168f, 192f, 174f, 205f, 188f,
     221f, 240f, 215f, 198f, 230f, 262f, 248f, 271f,
     290f, 275f, 302f, 318f, 295f, 311f, 340f, 358f,
 )
-val b = listOf(
+private val mobile = listOf(
     60f, 78f, 71f, 90f, 105f, 92f, 118f, 110f,
     132f, 145f, 128f, 119f, 140f, 158f, 149f, 165f,
     178f, 168f, 188f, 196f, 182f, 190f, 210f, 220f,
 )
 
-LineChart(
-    series = listOf(
-        LineSeries(
-            key = "desktop",
-            label = "Desktop",
-            color = MaterialTheme.styles.chart1,
-            points = weeks.zip(a).map { (w, v) -> LinePoint(w, v) },
+@Composable
+fun Example() {
+    LineChart(
+        series = listOf(
+            LineSeries(
+                key = "desktop",
+                label = "Desktop",
+                color = MaterialTheme.styles.chart1,
+                points = weeks.zip(desktop).map { (w, v) -> LinePoint(w, v) },
+            ),
+            LineSeries(
+                key = "mobile",
+                label = "Mobile",
+                color = MaterialTheme.styles.chart2,
+                points = weeks.zip(mobile).map { (w, v) -> LinePoint(w, v) },
+            ),
         ),
-        LineSeries(
-            key = "mobile",
-            label = "Mobile",
-            color = MaterialTheme.styles.chart2,
-            points = weeks.zip(b).map { (w, v) -> LinePoint(w, v) },
-        ),
-    ),
-    scrollable = true,
-    showLegend = true,
-    chartHeight = 240.dp,
-)
+        scrollable = true,
+        showLegend = true,
+        chartHeight = 240.dp,
+    )
+}
 ```
 
 </Tab>
@@ -616,15 +637,18 @@ An area chart renders a stroked line over a filled region down to the baseline. 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="area-gradient" />
+<Preview name="chart" variant="area-gradient" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/area-gradient"
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.AreaChart
-import com.komoui.components.charts.AreaSeries
 import com.komoui.components.charts.AreaPoint
+import com.komoui.components.charts.AreaSeries
 import com.komoui.themes.styles
 
 @Composable
@@ -661,36 +685,40 @@ Disable the gradient with `gradientFill = false` and set the opacity of the flat
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="area-flat" />
+<Preview name="chart" variant="area-flat" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/area-flat"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.AreaChart
 import com.komoui.components.charts.AreaPoint
 import com.komoui.components.charts.AreaSeries
 import com.komoui.themes.styles
 
-AreaChart(
-    series = listOf(
-        AreaSeries(
-            key = "signups",
-            label = "Signups",
-            color = MaterialTheme.styles.chart4,
-            points = listOf(
-                AreaPoint("Mon", 12f), AreaPoint("Tue", 19f), AreaPoint("Wed", 14f),
-                AreaPoint("Thu", 22f), AreaPoint("Fri", 28f), AreaPoint("Sat", 9f),
-                AreaPoint("Sun", 11f),
+@Composable
+fun Example() {
+    AreaChart(
+        series = listOf(
+            AreaSeries(
+                key = "signups",
+                label = "Signups",
+                color = MaterialTheme.styles.chart4,
+                points = listOf(
+                    AreaPoint("Mon", 12f), AreaPoint("Tue", 19f), AreaPoint("Wed", 14f),
+                    AreaPoint("Thu", 22f), AreaPoint("Fri", 28f), AreaPoint("Sat", 9f),
+                    AreaPoint("Sun", 11f),
+                ),
             ),
         ),
-    ),
-    gradientFill = false,
-    fillAlpha = 0.25f,
-    chartHeight = 240.dp,
-)
+        gradientFill = false,
+        fillAlpha = 0.25f,
+        chartHeight = 240.dp,
+    )
+}
 ```
 
 </Tab>
@@ -704,43 +732,47 @@ When multiple area series overlap, lower `fillAlpha` or keep `gradientFill = tru
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="chart" variant="area-multi" />
+<Preview name="chart" variant="area-multi" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="chart/area-multi"
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.AreaChart
 import com.komoui.components.charts.AreaPoint
 import com.komoui.components.charts.AreaSeries
 import com.komoui.themes.styles
 
-AreaChart(
-    series = listOf(
-        AreaSeries(
-            key = "desktop",
-            label = "Desktop",
-            color = MaterialTheme.styles.chart1,
-            points = listOf(
-                AreaPoint("Jan", 186f), AreaPoint("Feb", 305f), AreaPoint("Mar", 237f),
-                AreaPoint("Apr", 273f), AreaPoint("May", 209f), AreaPoint("Jun", 214f),
+@Composable
+fun Example() {
+    AreaChart(
+        series = listOf(
+            AreaSeries(
+                key = "desktop",
+                label = "Desktop",
+                color = MaterialTheme.styles.chart1,
+                points = listOf(
+                    AreaPoint("Jan", 186f), AreaPoint("Feb", 305f), AreaPoint("Mar", 237f),
+                    AreaPoint("Apr", 273f), AreaPoint("May", 209f), AreaPoint("Jun", 214f),
+                ),
+            ),
+            AreaSeries(
+                key = "mobile",
+                label = "Mobile",
+                color = MaterialTheme.styles.chart2,
+                points = listOf(
+                    AreaPoint("Jan", 80f), AreaPoint("Feb", 200f), AreaPoint("Mar", 120f),
+                    AreaPoint("Apr", 190f), AreaPoint("May", 130f), AreaPoint("Jun", 140f),
+                ),
             ),
         ),
-        AreaSeries(
-            key = "mobile",
-            label = "Mobile",
-            color = MaterialTheme.styles.chart2,
-            points = listOf(
-                AreaPoint("Jan", 80f),  AreaPoint("Feb", 200f), AreaPoint("Mar", 120f),
-                AreaPoint("Apr", 190f), AreaPoint("May", 130f), AreaPoint("Jun", 140f),
-            ),
-        ),
-    ),
-    showLegend = true,
-    chartHeight = 260.dp,
-)
+        showLegend = true,
+        chartHeight = 260.dp,
+    )
+}
 ```
 
 </Tab>

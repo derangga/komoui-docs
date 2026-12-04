@@ -18,17 +18,28 @@ TanStack Start, Fumadocs, Tailwind 4, Bun. Deployed to Cloudflare Workers; every
 
 Use the `write-compose-docs` skill for component pages. It has the MDX template, the Kotlin example rules, and the steps for adding a new component. `content/docs/components/button.mdx` is a good reference page.
 
+## Live previews
+
+`<Preview live />` runs a Compose wasmJs example in an iframe. The Button, Chart, Collapsible, Data Table and Tabs pages use it; other pages show images.
+
+- One example per file: `previews/src/commonMain/kotlin/examples/<page>/<variant>.kt`, with its own `package` and a `fun Example()`.
+- The preview host centers the example with 16 dp padding, so don't add a wrapper just for layout. A full-size `Column` still needs `verticalArrangement = Arrangement.Center`, or its content sits at the top.
+- The preview box is 350 px tall and clips. Set `height={...}` on `<Preview>` when the example, including its expanded state, is taller.
+- A fence with `example="<page>/<variant>"` is generated from that file. Edit the `.kt` file, then run `bun run sync`. Don't edit the block.
+- `bun run previews` compiles the examples into `public/previews/`. It needs a JDK: `JAVA_HOME`, or Android Studio's bundled one in `~/Applications`. Without it, `bun run dev` shows a failure message instead of the preview.
+
 ## Verify
 
 ```bash
-bun run build      # must pass; also builds the search index, sitemap and llms.txt
+bun run build      # must pass; checks example blocks, builds the search index, sitemap and llms.txt
 bunx tsc --noEmit
+bun run test       # sync script
 ```
 
-There are no tests or linter.
+There is no linter. `bun run build` needs no JDK and does not compile Kotlin; run `bun run previews` after changing an example.
 
 ## Rules
 
 - URLs are indexed by Google. Don't rename or move content files without adding a 301 in `public/_redirects`.
 - Don't edit `src/routeTree.gen.ts`; it is generated.
-- Deploy (`bun run deploy`) from a full git clone: sitemap `lastmod` dates come from git history.
+- Deploy only with `bun run deploy`, from a full git clone: it builds the previews first, and sitemap `lastmod` dates come from git history. A bare `wrangler deploy` publishes missing or stale previews.

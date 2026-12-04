@@ -45,12 +45,12 @@ A hand-rolled invoice table. Each column declares a fixed `Dp` width and both `T
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="data-table" variant="basic" />
+<Preview name="data-table" variant="basic" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="data-table/basic"
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,14 +71,14 @@ private data class Invoice(
 )
 
 private val invoices = listOf(
-    Invoice("INV001", "Paid",    "Credit Card", "$250.00"),
-    Invoice("INV002", "Pending", "PayPal",      "$150.00"),
-    Invoice("INV003", "Unpaid",  "Bank Transfer", "$350.00"),
-    Invoice("INV004", "Paid",    "Credit Card", "$450.00"),
+    Invoice("INV001", "Paid", "Credit Card", "$250.00"),
+    Invoice("INV002", "Pending", "PayPal", "$150.00"),
+    Invoice("INV003", "Unpaid", "Bank Transfer", "$350.00"),
+    Invoice("INV004", "Paid", "Credit Card", "$450.00"),
 )
 
 @Composable
-fun BasicTableExample() {
+fun Example() {
     Table {
         TableHeader {
             TableRow {
@@ -113,15 +113,14 @@ fun BasicTableExample() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="data-table" variant="with-footer" />
+<Preview name="data-table" variant="with-footer" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="data-table/with-footer"
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -137,9 +136,9 @@ import com.komoui.components.TableHeader
 import com.komoui.components.TableRow
 
 @Composable
-fun TableWithFooterExample() {
+fun Example() {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.width(360.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Table {
@@ -208,14 +207,16 @@ Each column declares:
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="data-table" variant="data-table-basic" />
+<Preview name="data-table" variant="data-table-basic" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="data-table/data-table-basic"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.komoui.components.DataTable
 import com.komoui.components.DataTableColumn
@@ -228,17 +229,19 @@ private data class Payment(
 )
 
 private val payments = listOf(
-    Payment("728ed52f", 100.0, "Pending",    "m@example.com"),
+    Payment("728ed52f", 100.0, "Pending", "m@example.com"),
     Payment("489e1d42", 125.0, "Processing", "example@gmail.com"),
-    Payment("a1b2c3d4", 200.0, "Success",    "ada@lovelace.io"),
-    Payment("e5f6g7h8",  75.0, "Failed",     "carl@friedrich.de"),
+    Payment("a1b2c3d4", 200.0, "Success", "ada@lovelace.io"),
+    Payment("e5f6g7h8", 75.0, "Failed", "carl@friedrich.de"),
 )
 
 @Composable
-fun BasicDataTableExample() {
+fun Example() {
     DataTable(
         items = payments,
         rowKey = { it.id },
+        // The column widths added up, so the table and its pager line up.
+        modifier = Modifier.width(500.dp),
         columns = listOf(
             DataTableColumn(
                 id = "status",
@@ -274,25 +277,43 @@ Set `sortable = true` on a column and supply a `comparator`. Clicking the header
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="data-table" variant="sortable" />
+<Preview name="data-table" variant="sortable" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="data-table/sortable"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.komoui.components.DataTable
 import com.komoui.components.DataTableColumn
 import com.komoui.components.SortDirection
 import com.komoui.components.SortState
 
+private data class Payment(
+    val id: String,
+    val amount: Double,
+    val status: String,
+    val email: String,
+)
+
+private val payments = listOf(
+    Payment("728ed52f", 100.0, "Pending", "m@example.com"),
+    Payment("489e1d42", 125.0, "Processing", "example@gmail.com"),
+    Payment("a1b2c3d4", 200.0, "Success", "ada@lovelace.io"),
+    Payment("e5f6g7h8", 75.0, "Failed", "carl@friedrich.de"),
+)
+
 @Composable
-fun SortableDataTableExample() {
+fun Example() {
     DataTable(
         items = payments,
         rowKey = { it.id },
+        // The column widths added up, so the table and its pager line up.
+        modifier = Modifier.width(500.dp),
         initialSort = SortState(columnId = "amount", direction = SortDirection.DESC),
         onSortChange = { state -> /* analytics, persistence, ... */ },
         columns = listOf(
@@ -340,29 +361,47 @@ To control the selection, pass `selectedKeys` and update it in `onSelectionChang
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="data-table" variant="with-selection" />
+<Preview name="data-table" variant="with-selection" live height={460} />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="data-table/with-selection"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.komoui.components.DataTable
 import com.komoui.components.DataTableColumn
 
+private data class Payment(
+    val id: String,
+    val amount: Double,
+    val status: String,
+    val email: String,
+)
+
+private val payments = listOf(
+    Payment("728ed52f", 100.0, "Pending", "m@example.com"),
+    Payment("489e1d42", 125.0, "Processing", "example@gmail.com"),
+    Payment("a1b2c3d4", 200.0, "Success", "ada@lovelace.io"),
+    Payment("e5f6g7h8", 75.0, "Failed", "carl@friedrich.de"),
+)
+
 @Composable
-fun SelectableDataTableExample() {
+fun Example() {
     // Row keys, not items: whatever rowKey returns (here the String id).
     var selected by remember { mutableStateOf<Set<Any>>(emptySet()) }
     DataTable(
         items = payments,
         rowKey = { it.id },
+        // The column widths added up, including the 48.dp selection column.
+        modifier = Modifier.width(548.dp),
         enableSelection = true,
         selectedKeys = selected,
         onSelectionChange = { selected = it },
@@ -501,15 +540,16 @@ The example below replaces the pager with Prev / numbered / Next buttons.
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="data-table" variant="custom-pagination" />
+<Preview name="data-table" variant="custom-pagination" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="data-table/custom-pagination"
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -521,15 +561,31 @@ import com.komoui.components.ButtonVariant
 import com.komoui.components.DataTable
 import com.komoui.components.DataTableColumn
 
+private data class Payment(
+    val id: String,
+    val amount: Double,
+    val status: String,
+    val email: String,
+)
+
+private val payments = listOf(
+    Payment("728ed52f", 100.0, "Pending", "m@example.com"),
+    Payment("489e1d42", 125.0, "Processing", "example@gmail.com"),
+    Payment("a1b2c3d4", 200.0, "Success", "ada@lovelace.io"),
+    Payment("e5f6g7h8", 75.0, "Failed", "carl@friedrich.de"),
+)
+
 @Composable
-fun NumberedPaginationExample() {
+fun Example() {
     DataTable(
         items = payments,
         rowKey = { it.id },
-        initialPageSize = 5,
+        // The column widths added up, so the table and its pager line up.
+        modifier = Modifier.width(500.dp),
+        initialPageSize = 2,
         columns = listOf(
             DataTableColumn("status", "Status", 140.dp, cell = { Text(it.status) }),
-            DataTableColumn("email",  "Email",  240.dp, cell = { Text(it.email) }),
+            DataTableColumn("email", "Email", 240.dp, cell = { Text(it.email) }),
             DataTableColumn("amount", "Amount", 120.dp, cell = { Text("$${it.amount}") }),
         ),
         pagination = {
