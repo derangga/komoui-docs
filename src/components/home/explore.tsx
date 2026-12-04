@@ -16,11 +16,12 @@ export function Explore() {
     <section id="explore" className="py-20">
       <div className="container mx-auto px-4 max-w-6xl">
         <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
-          Jetpack Compose components for Android, iOS, Desktop and Web
+          Compose Multiplatform components for Android, iOS, Desktop and Web
         </h2>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-12 text-center">
           KomoUI is an open-source Kotlin Multiplatform library inspired by
-          shadcn/ui. Copy the components you need into your Compose app.
+          shadcn/ui. Add it with one Gradle dependency and use the components
+          you need.
         </p>
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {links.map(({ slug, title, text }) => (

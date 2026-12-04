@@ -1,9 +1,9 @@
 ---
 title: Dialog
-description: A dialog for Jetpack Compose that overlays the screen or another dialog and makes the content underneath inert.
+description: A dialog for Compose Multiplatform that overlays the screen or another dialog and makes the content underneath inert.
 ---
 
-`Dialog` renders a modal overlay with three optional slots: `header`, `body`, and `footer`. The header slot automatically includes a close (`×`) button in the top-right corner. All slots are optional so you can compose only what you need.
+`Dialog` renders a modal overlay with three optional slots: `header`, `body`, and `footer`. A close (`×`) button is always drawn in the top-right corner, even when `header` is `null`. All slots are optional so you can compose only what you need.
 
 ## Basic Usage
 
@@ -153,7 +153,7 @@ fun Example() {
 
 ## Header Only
 
-When no user action is needed you can omit `footer` entirely. The close button in the header corner still dismisses the dialog.
+When no user action is needed you can omit `footer` entirely. The close button in the corner is still drawn and dismisses the dialog.
 
 ```kotlin
 import com.komoui.components.Dialog
@@ -184,11 +184,12 @@ fun Example() {
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `open` | `Boolean` | - | Controls whether the dialog is visible. |
-| `onDismissRequest` | `() -> Unit` | - | Called when the user taps outside the dialog or the close button. |
+| `onDismissRequest` | `() -> Unit` | - | Called when the user taps the close button, and when they tap outside the dialog or press back if `properties` allows it. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the dialog's content container. |
-| `header` | `(@Composable ColumnScope.() -> Unit)?` | `null` | Header slot. Rendered alongside an auto-inserted close button. Typically contains `DialogTitle` and `DialogDescription`. |
+| `header` | `(@Composable ColumnScope.() -> Unit)?` | `null` | Header slot. Rendered next to the close button, which is drawn even when this is `null`. Typically contains `DialogTitle` and `DialogDescription`. |
 | `body` | `(@Composable ColumnScope.() -> Unit)?` | `null` | Body slot. Placed between header and footer. Use for forms, lists, or freeform content. |
 | `footer` | `(@Composable RowScope.() -> Unit)?` | `null` | Footer slot. Rendered in a right-aligned `Row`. Typically contains `DialogCancel` and `DialogAction`. |
+| `properties` | `DialogProperties` | `DialogProperties()` | Compose `DialogProperties` for dismiss behavior and platform width. By default, back press and an outside tap both call `onDismissRequest`. |
 
 ### DialogTitle
 

@@ -1,5 +1,5 @@
 ## Overview
-This is the documentation website for [KomoUI](https://github.com/derangga/komoui), a Kotlin Multiplatform UI library for Jetpack Compose.
+This is the documentation website for [KomoUI](https://github.com/derangga/komoui), a Compose Multiplatform UI library for Android, iOS, desktop and web.
 
 ## Development
 - You must have node.js with version 20 or higher

@@ -1,25 +1,51 @@
 ---
 title: Chart
-description: Bar, Line, and Area charts built from Compose Canvas, with no external charting library.
+description: Bar, Line, Area, Pie and Radial charts built from Compose Canvas, with no external charting library.
 ---
 
 ## Overview
 
-The chart family ships three Composables: `BarChart`, `LineChart`, and `AreaChart`. They share the same axis system, animation pipeline, and tap‑and‑drag tooltip ("scrub"). All three are drawn directly into a `Canvas`, so there is no external charting dependency.
+The chart family has five Composables: `BarChart`, `LineChart`, `AreaChart`, `PieChart` and `RadialChart`. `ChartLegend` is the legend they use, and you can also use it on its own. Everything is drawn into a `Canvas`, so there is no external charting dependency. All of it lives in `com.komoui.components.charts`.
 
-Each chart takes a list of strongly‑typed series (`BarSeries`, `LineSeries`, `AreaSeries`) whose points carry a string `x` category and a `Float` y value. Axis behavior, including gridlines, tick count, tick formatting, and an optional y‑domain override, is configured through a single `ChartAxisOptions` value.
+`BarChart`, `LineChart` and `AreaChart` take a list of series (`BarSeries`, `LineSeries`, `AreaSeries`). Each point has a string `x` category and a `Float` y value. Axis behavior, including gridlines, tick count, tick formatting and an optional y-domain override, is set through a single `ChartAxisOptions` value. `PieChart` and `RadialChart` take their own item types (`PieSlice`, `RadialItem`) and have no axes.
 
-Common parameters across the three charts:
+## Shared concepts
 
-- `chartHeight: Dp = 220.dp`: fixed plot height. **Required** to be a fixed value; do not rely on parent `Modifier.height(...)` alone.
-- `animate: Boolean = true`: first‑composition reveal (bars grow up, lines/areas sweep left → right).
-- `showTooltip: Boolean = true`: press‑and‑drag the plot to scrub through categories.
-- `showLegend: Boolean = false`: render a legend row beneath the plot.
-- `scrollable: Boolean = false`: when true, the plot scrolls horizontally and each x‑category is given at least `minColumnWidth` (default `56.dp`). The y‑axis stays pinned. Tooltips are force‑disabled in scrollable mode.
+### Series and points
+
+`BarSeries`, `LineSeries` and `AreaSeries` are typealiases of one type, `ChartSeries`, and `BarPoint`, `LinePoint` and `AreaPoint` are typealiases of `ChartPoint`. Use whichever name reads best, or `ChartSeries` and `ChartPoint` directly. All series share the x categories of the first series; extra points in later series are ignored.
+
+```kotlin
+data class ChartPoint(val x: String, val y: Float)
+
+data class ChartSeries(
+    val key: String,
+    val label: String,
+    val color: Color,
+    val points: List<ChartPoint>,
+)
+```
+
+`key` must be stable and unique per series. It is used for animation, tooltips and legend toggling.
+
+### Colors
+
+There is no separate chart config object. Pass a `Color` for each series. The theme has five chart colors, `MaterialTheme.styles.chart1` to `MaterialTheme.styles.chart5`, which switch with light and dark mode. Import them with `com.komoui.themes.styles`.
+
+### Parameters shared by Bar, Line and Area
+
+- `chartHeight: Dp = 220.dp`: fixed plot height. Set it directly; do not rely on a parent `Modifier.height(...)` alone.
+- `axisOptions: ChartAxisOptions`: axes, gridlines, ticks and formatters. See [Axis options](#axis-options).
+- `animate: Boolean = true`: the chart plays an intro (bars grow up, lines and areas sweep left to right). When `series` changes, each bar or point animates from its old value to the new one instead of replaying the intro. Pass `false` to turn animation off.
+- `showTooltip: Boolean = true`: tap a column to pin its tooltip. See [Tooltips](#tooltips).
+- `showLegend: Boolean = false`: draw a `ChartLegend` at `legendPosition` (`Bottom` by default). With `legendToggleable = true`, tapping a legend item hides or shows its series. A hidden series is left out of the plot, the y-axis range, the tooltip and the screen reader summary. The last visible series cannot be hidden.
+- `scrollable: Boolean = false`: the plot scrolls horizontally and each x category gets at least `minColumnWidth` (default `56.dp`). The y-axis stays pinned. Pass your own `scrollState` to control scrolling.
+
+When x labels are too wide to fit, the chart draws only some of them and keeps them inside the plot. To show more, shorten them with `xLabelFormatter`, or use `scrollable = true` with a larger `minColumnWidth`.
 
 ## Bar Chart
 
-A vertical bar chart supporting one or more grouped series. Bars animate from baseline to their target height on first composition.
+A bar chart for one or more series: grouped, stacked, vertical or horizontal. Bars grow from the baseline on first composition and animate to new values when the data changes. Bars are rounded only at the end away from zero, and while you select a column the other columns are dimmed.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -30,9 +56,12 @@ A vertical bar chart supporting one or more grouped series. Bars animate from ba
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
 import com.komoui.components.charts.BarChart
 import com.komoui.components.charts.BarSeries
 import com.komoui.components.charts.BarPoint
+import com.komoui.themes.styles
 
 @Composable
 fun Example() {
@@ -63,7 +92,7 @@ fun Example() {
 
 ### Grouped (multi-series)
 
-Pass more than one `BarSeries` and bars are drawn side‑by‑side per x‑category. `barWidthFraction` controls how much of each category slot the bar group occupies (default `0.7f`).
+Pass more than one `BarSeries` and bars are drawn side by side per x category. `barWidthFraction` controls how much of each category slot the bar group occupies (default `0.7f`).
 
 <Tabs items={["Preview","Code"]}>
 
@@ -74,6 +103,13 @@ Pass more than one `BarSeries` and bars are drawn side‑by‑side per x‑categ
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.BarChart
+import com.komoui.components.charts.BarPoint
+import com.komoui.components.charts.BarSeries
+import com.komoui.themes.styles
+
 BarChart(
     series = listOf(
         BarSeries(
@@ -106,7 +142,7 @@ BarChart(
 
 ### With value labels
 
-Set `showValueLabels = true` to draw the formatted y‑value above each bar after the grow‑in animation completes. The label uses `axisOptions.yLabelFormatter`.
+Set `showValueLabels = true` to draw each bar's value just past its end: above the bar when vertical, to the right when horizontal. With the default `yLabelFormatter` the label shows the exact value (`1234`, not `1.2K`). A custom `yLabelFormatter` is used for the label.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -117,6 +153,13 @@ Set `showValueLabels = true` to draw the formatted y‑value above each bar afte
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.BarChart
+import com.komoui.components.charts.BarPoint
+import com.komoui.components.charts.BarSeries
+import com.komoui.themes.styles
+
 BarChart(
     series = listOf(
         BarSeries(
@@ -144,7 +187,7 @@ BarChart(
 
 ### Scrollable
 
-Enable `scrollable = true` for dense data sets. The plot scrolls horizontally, the y‑axis stays pinned, and each x‑category is given at least `minColumnWidth` of room. Drag‑scrub tooltips are disabled in this mode so the gesture goes to the scroller.
+Enable `scrollable = true` for dense data sets. The plot scrolls horizontally, the y-axis stays pinned, and each x category is given at least `minColumnWidth` of room. Tooltips still work: tap a column to pin its tooltip, or long-press and drag to move across columns. A plain drag scrolls. Pass `showTooltip = false` to turn tooltips off. Scrolling applies to vertical bars only.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -155,6 +198,13 @@ Enable `scrollable = true` for dense data sets. The plot scrolls horizontally, t
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.BarChart
+import com.komoui.components.charts.BarPoint
+import com.komoui.components.charts.BarSeries
+import com.komoui.themes.styles
+
 val weeks = (1..24).map { "W$it" }
 val visits = listOf(
     120f, 145f, 132f, 168f, 192f, 174f, 205f, 188f,
@@ -180,9 +230,160 @@ BarChart(
 
 </Tabs>
 
+### Stacked
+
+Set `stacked = true` to stack the series of each category instead of placing them side by side. Positive values stack up from zero and negative values stack down from zero, each on its own running total. The value axis fits the tallest stack, only the outer end of each stack is rounded, and `showValueLabels` shows the category total. The tooltip still lists every visible series.
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.BarChart
+import com.komoui.components.charts.BarPoint
+import com.komoui.components.charts.BarSeries
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val desktop = BarSeries(
+        key = "desktop",
+        label = "Desktop",
+        color = MaterialTheme.styles.chart1,
+        points = listOf(BarPoint("Jan", 186f), BarPoint("Feb", 305f), BarPoint("Mar", 237f)),
+    )
+    val mobile = BarSeries(
+        key = "mobile",
+        label = "Mobile",
+        color = MaterialTheme.styles.chart2,
+        points = listOf(BarPoint("Jan", 80f), BarPoint("Feb", 200f), BarPoint("Mar", 120f)),
+    )
+
+    BarChart(
+        series = listOf(desktop, mobile),
+        stacked = true,
+        showLegend = true,
+        showValueLabels = true,
+        chartHeight = 260.dp,
+    )
+}
+```
+
+### Horizontal
+
+Set `orientation = BarOrientation.Horizontal` to draw one row per category, with the first category at the top and the values along the bottom axis. The axis options keep their data meaning: `showX` and `xLabelFormatter` apply to the category labels on the left, and `showY`, `yLabelFormatter`, `yTickCount` and `yDomain` apply to the value axis. The grid flags swap too: `showHorizontalGrid` draws vertical lines at the value ticks, and `showVerticalGrid` draws lines through the row centers. Horizontal bars share `chartHeight`, so give many categories a taller chart. Category labels wider than 96 dp are cut with an ellipsis. `scrollable`, `minColumnWidth` and `scrollState` are ignored, and `stacked` works the same way.
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.BarChart
+import com.komoui.components.charts.BarOrientation
+import com.komoui.components.charts.BarPoint
+import com.komoui.components.charts.BarSeries
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val browsers = BarSeries(
+        key = "visitors",
+        label = "Visitors",
+        color = MaterialTheme.styles.chart1,
+        points = listOf(
+            BarPoint("Chrome", 275f),
+            BarPoint("Safari", 200f),
+            BarPoint("Firefox", 187f),
+            BarPoint("Edge", 173f),
+        ),
+    )
+
+    BarChart(
+        series = listOf(browsers),
+        orientation = BarOrientation.Horizontal,
+        showValueLabels = true,
+        chartHeight = 240.dp,
+    )
+}
+```
+
+### Start scrolled to the latest point
+
+In a scrollable chart, pass your own `scrollState` to control scrolling. `maxValue` is `Int.MAX_VALUE` until the first layout, so wait for a real value before scrolling.
+
+```kotlin
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.BarChart
+import com.komoui.components.charts.BarPoint
+import com.komoui.components.charts.BarSeries
+import com.komoui.themes.styles
+import kotlinx.coroutines.flow.first
+
+@Composable
+fun Example() {
+    val weeks = (1..24).map { "W$it" }
+    val visits = List(24) { 120f + it * 10f }
+    val scrollState = rememberScrollState()
+
+    LaunchedEffect(scrollState) {
+        snapshotFlow { scrollState.maxValue }
+            .first { it in 1 until Int.MAX_VALUE }
+            .let { scrollState.scrollTo(it) }
+    }
+
+    BarChart(
+        series = listOf(
+            BarSeries(
+                key = "visits",
+                label = "Visits",
+                color = MaterialTheme.styles.chart2,
+                points = weeks.zip(visits).map { (w, v) -> BarPoint(w, v) },
+            ),
+        ),
+        scrollable = true,
+        scrollState = scrollState,
+        chartHeight = 240.dp,
+    )
+}
+```
+
+### BarChart parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `series` | `List<BarSeries>` | required | Series to draw. They share the x categories of the first one. |
+| `modifier` | `Modifier` | `Modifier` | Modifier for the whole chart, including the legend. |
+| `axisOptions` | `ChartAxisOptions` | `ChartAxisOptions()` | Axes, gridlines, tick count and formatters. |
+| `showTooltip` | `Boolean` | `true` | Tap a column to pin its tooltip. |
+| `showLegend` | `Boolean` | `false` | Show a `ChartLegend` at `legendPosition`. |
+| `showValueLabels` | `Boolean` | `false` | Draw each value just past its bar end. When `stacked`, shows the category total. |
+| `barCornerRadius` | `Dp` | `4.dp` | Corner radius of the rounded bar end. |
+| `barWidthFraction` | `Float` | `0.7f` | Share of each category slot used by the bars. |
+| `animate` | `Boolean` | `true` | Grow bars on first composition and animate data changes. |
+| `chartHeight` | `Dp` | `220.dp` | Plot height. |
+| `scrollable` | `Boolean` | `false` | Scroll the plot horizontally. Vertical bars only. |
+| `minColumnWidth` | `Dp` | `56.dp` | Minimum width of each category when `scrollable`. |
+| `stacked` | `Boolean` | `false` | Stack the series of each category instead of grouping them. |
+| `orientation` | `BarOrientation` | `BarOrientation.Vertical` | `Vertical` or `Horizontal`. |
+| `legendPosition` | `ChartLegendPosition` | `ChartLegendPosition.Bottom` | Where the legend sits. Only used with `showLegend`. |
+| `legendToggleable` | `Boolean` | `false` | Tapping a legend item hides or shows its series. Only used with `showLegend`. |
+| `scrollState` | `ScrollState` | `rememberScrollState()` | Scroll state. Only used when `scrollable`, the content is wider than the viewport and the chart is vertical. |
+
+Bars always start at a zero baseline, so `ChartAxisOptions.includeZero` has no effect on `BarChart`.
+
+#### BarOrientation
+
+| Value | Description |
+|---|---|
+| `Vertical` | Categories along the bottom, bars grow up. Negative values grow down. |
+| `Horizontal` | Categories down the left, bars grow right. Negative values grow left. |
+
 ## Line Chart
 
-A line chart that connects points with cubic Bézier segments by default (`smooth = true`). The stroke sweeps in from left to right on first composition.
+A line chart that connects points with a monotone cubic curve by default (`smooth = true`). The curve never goes above or below your data points. The stroke sweeps in from left to right on first composition and animates to new values when the data changes.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -193,19 +394,90 @@ A line chart that connects points with cubic Bézier segments by default (`smoot
 <Tab value="Code">
 
 ```kotlin
-LineChart(
-    modifier = Modifier.fillMaxWidth(),
-    chartHeight = 240.dp,
-    series = listOf(
-        LineSeries(
-            key = "visitors",
-            label = "Visitors",
-            color = MaterialTheme.styles.chart1,
-            points = months.zip(listOf(186f, 305f, 237f, 273f, 209f, 214f))
-                .map { (m, v) -> LinePoint(m, v) },
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.LineChart
+import com.komoui.components.charts.LinePoint
+import com.komoui.components.charts.LineSeries
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun")
+
+    LineChart(
+        modifier = Modifier.fillMaxWidth(),
+        chartHeight = 240.dp,
+        series = listOf(
+            LineSeries(
+                key = "visitors",
+                label = "Visitors",
+                color = MaterialTheme.styles.chart1,
+                points = months.zip(listOf(186f, 305f, 237f, 273f, 209f, 214f))
+                    .map { (m, v) -> LinePoint(m, v) },
+            ),
         ),
-    ),
-)
+    )
+}
+```
+
+### Straight segments
+
+Pass `smooth = false` to connect the points with straight segments.
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import com.komoui.components.charts.LineChart
+import com.komoui.components.charts.LinePoint
+import com.komoui.components.charts.LineSeries
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    LineChart(
+        series = listOf(
+            LineSeries(
+                key = "visitors",
+                label = "Visitors",
+                color = MaterialTheme.styles.chart1,
+                points = listOf(LinePoint("Jan", 186f), LinePoint("Feb", 305f), LinePoint("Mar", 237f)),
+            ),
+        ),
+        smooth = false,
+    )
+}
+```
+
+### With points
+
+Set `showPoints = true` to draw a ring marker on every data point. The markers appear together with the line. They are skipped when a column is narrower than a marker, so dense series stay clean. `showPoints` comes before `animate` in the parameter list, so pass chart arguments by name.
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import com.komoui.components.charts.LineChart
+import com.komoui.components.charts.LinePoint
+import com.komoui.components.charts.LineSeries
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    LineChart(
+        series = listOf(
+            LineSeries(
+                key = "visitors",
+                label = "Visitors",
+                color = MaterialTheme.styles.chart1,
+                points = listOf(LinePoint("Jan", 186f), LinePoint("Feb", 305f), LinePoint("Mar", 237f)),
+            ),
+        ),
+        showPoints = true,
+    )
+}
 ```
 
 </Tab>
@@ -223,6 +495,13 @@ LineChart(
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.LineChart
+import com.komoui.components.charts.LinePoint
+import com.komoui.components.charts.LineSeries
+import com.komoui.themes.styles
+
 LineChart(
     series = listOf(
         LineSeries(
@@ -255,7 +534,7 @@ LineChart(
 
 ### Scrollable, multi-series
 
-Set `scrollable = true` for dense time series. The y‑axis stays pinned, and each x‑category is given at least `minColumnWidth` of room. Drag‑scrub tooltips are disabled in this mode.
+Set `scrollable = true` for dense time series. The y-axis stays pinned, and each x category is given at least `minColumnWidth` of room. Tooltips work in this mode: tap a column to pin its tooltip, or long-press and drag to scrub. A plain drag scrolls.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -266,6 +545,13 @@ Set `scrollable = true` for dense time series. The y‑axis stays pinned, and ea
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.LineChart
+import com.komoui.components.charts.LinePoint
+import com.komoui.components.charts.LineSeries
+import com.komoui.themes.styles
+
 val weeks = (1..24).map { "W$it" }
 val a = listOf(
     120f, 145f, 132f, 168f, 192f, 174f, 205f, 188f,
@@ -303,9 +589,29 @@ LineChart(
 
 </Tabs>
 
+### LineChart parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `series` | `List<LineSeries>` | required | Series to draw. They share the x categories of the first one. |
+| `modifier` | `Modifier` | `Modifier` | Modifier for the whole chart, including the legend. |
+| `axisOptions` | `ChartAxisOptions` | `ChartAxisOptions()` | Axes, gridlines, tick count and formatters. |
+| `showTooltip` | `Boolean` | `true` | Tap a column to pin its tooltip. |
+| `showLegend` | `Boolean` | `false` | Show a `ChartLegend` at `legendPosition`. |
+| `strokeWidth` | `Dp` | `2.dp` | Line thickness. |
+| `smooth` | `Boolean` | `true` | Monotone cubic curve that never overshoots the data. `false` draws straight segments. |
+| `showPoints` | `Boolean` | `false` | Draw a ring marker on every data point. |
+| `animate` | `Boolean` | `true` | Sweep the line on first composition and animate data changes. |
+| `chartHeight` | `Dp` | `220.dp` | Plot height. |
+| `scrollable` | `Boolean` | `false` | Scroll the plot horizontally. |
+| `minColumnWidth` | `Dp` | `56.dp` | Minimum width of each category when `scrollable`. |
+| `legendPosition` | `ChartLegendPosition` | `ChartLegendPosition.Bottom` | Where the legend sits. Only used with `showLegend`. |
+| `legendToggleable` | `Boolean` | `false` | Tapping a legend item hides or shows its series. Only used with `showLegend`. |
+| `scrollState` | `ScrollState` | `rememberScrollState()` | Scroll state. Only used when `scrollable` and the content is wider than the viewport. |
+
 ## Area Chart
 
-An area chart renders a stroked line over a filled region down to the baseline. By default the fill is a vertical gradient from the series color (40% alpha at top) to transparent at the baseline.
+An area chart renders a stroked line over a filled region down to the baseline. By default the fill is a vertical gradient from the series color (40% alpha at top) to transparent at the baseline. It uses the same smooth curve, animation, tooltips and legend options as `LineChart`.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -319,6 +625,7 @@ An area chart renders a stroked line over a filled region down to the baseline. 
 import com.komoui.components.charts.AreaChart
 import com.komoui.components.charts.AreaSeries
 import com.komoui.components.charts.AreaPoint
+import com.komoui.themes.styles
 
 @Composable
 fun Example() {
@@ -349,7 +656,7 @@ fun Example() {
 
 ### Flat fill
 
-Disable the gradient with `gradientFill = false` and control opacity via `fillAlpha`.
+Disable the gradient with `gradientFill = false` and set the opacity of the flat fill with `fillAlpha` (default `0.25f`).
 
 <Tabs items={["Preview","Code"]}>
 
@@ -360,6 +667,13 @@ Disable the gradient with `gradientFill = false` and control opacity via `fillAl
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.AreaChart
+import com.komoui.components.charts.AreaPoint
+import com.komoui.components.charts.AreaSeries
+import com.komoui.themes.styles
+
 AreaChart(
     series = listOf(
         AreaSeries(
@@ -385,7 +699,7 @@ AreaChart(
 
 ### Multi-series
 
-When multiple area series overlap, lower the `fillAlpha` (or keep `gradientFill = true`) so both series remain visible.
+When multiple area series overlap, lower `fillAlpha` or keep `gradientFill = true` so every series stays visible.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -396,6 +710,13 @@ When multiple area series overlap, lower the `fillAlpha` (or keep `gradientFill 
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.AreaChart
+import com.komoui.components.charts.AreaPoint
+import com.komoui.components.charts.AreaSeries
+import com.komoui.themes.styles
+
 AreaChart(
     series = listOf(
         AreaSeries(
@@ -426,41 +747,379 @@ AreaChart(
 
 </Tabs>
 
-## Axis options
+### With points
 
-Every chart accepts a `ChartAxisOptions` to tune gridlines, tick density, and label formatting. The defaults show the y‑axis labels, a horizontal grid, the x‑axis labels, and a 4‑tick y‑axis derived from the data.
+Set `showPoints = true` to draw a ring marker on every data point, as in `LineChart`. `showPoints` comes before `animate` in the parameter list, so pass chart arguments by name.
 
 ```kotlin
-import com.komoui.components.charts.ChartAxisOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import com.komoui.components.charts.AreaChart
+import com.komoui.components.charts.AreaPoint
+import com.komoui.components.charts.AreaSeries
+import com.komoui.themes.styles
 
-LineChart(
-    series = series,
-    axisOptions = ChartAxisOptions(
-        showHorizontalGrid = true,
-        showVerticalGrid = true,
-        yTickCount = 5,
-        yDomain = 0f..400f,
-        xLabelFormatter = { it.uppercase() },
-        yLabelFormatter = { "$${it.toInt()}" },
-    ),
-    chartHeight = 240.dp,
-)
+@Composable
+fun Example() {
+    AreaChart(
+        series = listOf(
+            AreaSeries(
+                key = "visitors",
+                label = "Visitors",
+                color = MaterialTheme.styles.chart1,
+                points = listOf(AreaPoint("Jan", 186f), AreaPoint("Feb", 305f), AreaPoint("Mar", 237f)),
+            ),
+        ),
+        showPoints = true,
+    )
+}
 ```
 
-| Parameter            | Default                | Description                                                                          |
-| -------------------- | ---------------------- | ------------------------------------------------------------------------------------ |
-| `showX`              | `true`                 | Show x‑axis tick labels.                                                             |
-| `showY`              | `true`                 | Show y‑axis tick labels in a pinned canvas on the left.                              |
-| `showHorizontalGrid` | `true`                 | Draw dashed horizontal gridlines at each y‑tick.                                     |
-| `showVerticalGrid`   | `false`                | Draw dashed vertical gridlines at each x‑category.                                   |
-| `yTickCount`         | `4`                    | Approximate number of y‑ticks (including 0 and the "nice" max).                      |
-| `yDomain`            | `null`                 | Optional override for the y‑axis range; when `null`, computed from the data.         |
-| `xLabelFormatter`    | identity               | Transforms raw x labels before rendering.                                            |
-| `yLabelFormatter`    | compact (`K`, `M`)     | Transforms numeric y‑values into tick labels.                                        |
+### AreaChart parameters
 
-## Tooltips & scrubbing
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `series` | `List<AreaSeries>` | required | Series to draw. They share the x categories of the first one. |
+| `modifier` | `Modifier` | `Modifier` | Modifier for the whole chart, including the legend. |
+| `axisOptions` | `ChartAxisOptions` | `ChartAxisOptions()` | Axes, gridlines, tick count and formatters. |
+| `showTooltip` | `Boolean` | `true` | Tap a column to pin its tooltip. |
+| `showLegend` | `Boolean` | `false` | Show a `ChartLegend` at `legendPosition`. |
+| `strokeWidth` | `Dp` | `2.dp` | Thickness of the line over the fill. |
+| `smooth` | `Boolean` | `true` | Monotone cubic curve that never overshoots the data. `false` draws straight segments. |
+| `gradientFill` | `Boolean` | `true` | Fade the fill from the series color to transparent. |
+| `fillAlpha` | `Float` | `0.25f` | Opacity of the flat fill when `gradientFill` is `false`. |
+| `showPoints` | `Boolean` | `false` | Draw a ring marker on every data point. |
+| `animate` | `Boolean` | `true` | Sweep the line on first composition and animate data changes. |
+| `chartHeight` | `Dp` | `220.dp` | Plot height. |
+| `scrollable` | `Boolean` | `false` | Scroll the plot horizontally. |
+| `minColumnWidth` | `Dp` | `56.dp` | Minimum width of each category when `scrollable`. |
+| `legendPosition` | `ChartLegendPosition` | `ChartLegendPosition.Bottom` | Where the legend sits. Only used with `showLegend`. |
+| `legendToggleable` | `Boolean` | `false` | Tapping a legend item hides or shows its series. Only used with `showLegend`. |
+| `scrollState` | `ScrollState` | `rememberScrollState()` | Scroll state. Only used when `scrollable` and the content is wider than the viewport. |
 
-When `showTooltip = true` (the default), pressing anywhere on the plot snaps a vertical indicator to the nearest x‑category and reveals a tooltip card with every series' value for that column. Continuing to drag horizontally moves the indicator; releasing dismisses it.
+## Axis options
 
-The scrub gesture is **claim‑on‑down**: it consumes the first pointer event so the tooltip appears instantly under the finger, without a touch‑slop delay. This is intentional but means it cannot coexist with `Modifier.horizontalScroll`, which is **claim‑after‑touch‑slop**. The chart resolves this by force‑disabling tooltips whenever `scrollable = true`. If you need both in the same chart, switch to a long‑press‑then‑scrub or tap‑only gesture (see the source `Chart.md` for the trade‑offs).
+Bar, Line and Area charts accept a `ChartAxisOptions` to tune gridlines, tick density and label formatting. The defaults show the y-axis labels, a horizontal grid and the x-axis labels, with about 4 y-axis intervals derived from the data.
 
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.dp
+import com.komoui.components.charts.ChartAxisOptions
+import com.komoui.components.charts.LineChart
+import com.komoui.components.charts.LinePoint
+import com.komoui.components.charts.LineSeries
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val series = listOf(
+        LineSeries(
+            key = "visitors",
+            label = "Visitors",
+            color = MaterialTheme.styles.chart1,
+            points = listOf(LinePoint("Jan", 186f), LinePoint("Feb", 305f), LinePoint("Mar", 237f)),
+        ),
+    )
+    // Remember the options so the chart does not rebuild its caches on every recomposition.
+    val axisOptions = remember {
+        ChartAxisOptions(
+            showHorizontalGrid = true,
+            showVerticalGrid = true,
+            yTickCount = 5,
+            yDomain = 0f..400f,
+            xLabelFormatter = { it.uppercase() },
+            yLabelFormatter = { "$${it.toInt()}" },
+        )
+    }
+
+    LineChart(
+        series = series,
+        axisOptions = axisOptions,
+        chartHeight = 240.dp,
+    )
+}
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `showX` | `Boolean` | `true` | Show x-axis tick labels. |
+| `showY` | `Boolean` | `true` | Show y-axis tick labels in a pinned canvas on the left. |
+| `showHorizontalGrid` | `Boolean` | `true` | Draw dashed horizontal gridlines at each y tick (vertical orientation). In horizontal bars it draws vertical lines at the value ticks; see [Horizontal](#horizontal). |
+| `showVerticalGrid` | `Boolean` | `false` | Draw dashed vertical gridlines at each x category (vertical orientation). In horizontal bars it draws lines through the row centers; see [Horizontal](#horizontal). |
+| `yTickCount` | `Int` | `4` | Target number of y-axis intervals. The step is snapped to 1, 2 or 5 times a power of ten, so the actual count can differ. |
+| `yDomain` | `ClosedFloatingPointRange<Float>?` | `null` | Fixed y range. It is used exactly, with ticks at round steps inside it. When `null`, the range is computed from the data. |
+| `xLabelFormatter` | `(String) -> String` | identity | Transforms raw x labels before rendering. |
+| `yLabelFormatter` | `(Float) -> String` | compact (`K`, `M`) | Formats y values. See below. |
+| `includeZero` | `Boolean` | `true` | Keep 0 inside the computed y range. When `false`, `LineChart` and `AreaChart` fit the range to the data with about 5% padding, so values like 980 to 1020 use the full height. Ignored by `BarChart` and when `yDomain` is set. |
+
+The y-axis uses round steps (1, 2 or 5 times a power of ten), so the axis range and tick count can differ slightly from `yTickCount`.
+
+With the default `yLabelFormatter`, the axis prints compact labels (`1.2K`) and everything else prints exact values: tooltips, bar value labels and the screen reader description (`1234`). A custom formatter is used for the axis, tooltips and value labels alike.
+
+### Fit the range to the data
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import com.komoui.components.charts.ChartAxisOptions
+import com.komoui.components.charts.LineChart
+import com.komoui.components.charts.LinePoint
+import com.komoui.components.charts.LineSeries
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    LineChart(
+        series = listOf(
+            LineSeries(
+                key = "price",
+                label = "Price",
+                color = MaterialTheme.styles.chart1,
+                points = listOf(LinePoint("Mon", 980f), LinePoint("Tue", 1005f), LinePoint("Wed", 1020f)),
+            ),
+        ),
+        axisOptions = ChartAxisOptions(includeZero = false),
+    )
+}
+```
+
+## Tooltips
+
+With `showTooltip = true` (the default), tap a column to snap a vertical indicator to the nearest category and show a tooltip with every visible series' value. A tap pins the tooltip until you tap the same column again. You can also drag horizontally to scrub across categories. A tooltip shown by scrubbing is not pinned: it clears when you lift your finger.
+
+In a scrollable chart a plain drag scrolls, so long-press first and then drag to scrub. This tooltip also clears on release. Pass `showTooltip = false` to turn tooltips off. Horizontal bars work the same way along the vertical axis: tap a row, or long-press and drag. A plain vertical drag is left to the surrounding scroll container.
+
+## Pie Chart
+
+`PieChart` draws a pie, or a donut when `innerRadiusFraction` is above 0. Slices start at 12 o'clock and run clockwise in `data` order. Tap a slice to select it: it grows outward and the tooltip shows its label, exact value and percentage. Tap it again, or tap outside any slice, to clear. Slices with a value of 0 or less are skipped. The chart is a square of `chartHeight` centered in the available width.
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import com.komoui.components.charts.PieChart
+import com.komoui.components.charts.PieSlice
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val browsers = listOf(
+        PieSlice(key = "chrome", label = "Chrome", value = 275f, color = MaterialTheme.styles.chart1),
+        PieSlice(key = "safari", label = "Safari", value = 200f, color = MaterialTheme.styles.chart2),
+        PieSlice(key = "firefox", label = "Firefox", value = 187f, color = MaterialTheme.styles.chart3),
+        PieSlice(key = "edge", label = "Edge", value = 173f, color = MaterialTheme.styles.chart4),
+    )
+
+    PieChart(
+        data = browsers,
+        showLegend = true,
+        legendToggleable = true,
+    )
+}
+```
+
+### Donut with center content
+
+Set `innerRadiusFraction` between 0 and 0.95 to cut a hole in the middle, and put content in it with `centerContent`. The content is sized to the hole and is not shown for a solid pie.
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import com.komoui.components.charts.PieChart
+import com.komoui.components.charts.PieSlice
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val browsers = listOf(
+        PieSlice("chrome", "Chrome", 275f, MaterialTheme.styles.chart1),
+        PieSlice("safari", "Safari", 200f, MaterialTheme.styles.chart2),
+        PieSlice("firefox", "Firefox", 187f, MaterialTheme.styles.chart3),
+    )
+    val total = browsers.sumOf { it.value.toDouble() }.toInt()
+
+    PieChart(
+        data = browsers,
+        innerRadiusFraction = 0.6f,
+        centerContent = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("$total")
+                Text("Visitors", color = MaterialTheme.styles.mutedForeground)
+            }
+        },
+    )
+}
+```
+
+### PieChart parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `data` | `List<PieSlice>` | required | Slices, drawn in order. |
+| `modifier` | `Modifier` | `Modifier` | Modifier for the whole chart, including the legend. |
+| `innerRadiusFraction` | `Float` | `0f` | Hole radius as a fraction of the pie radius. `0` is a solid pie; values up to `0.95` make a donut. |
+| `sliceGap` | `Float` | `2f` | Gap between neighbouring slices in degrees. Ignored with fewer than two slices. |
+| `centerContent` | `(@Composable BoxScope.() -> Unit)?` | `null` | Content centered in the donut hole. |
+| `valueFormatter` | `(Float) -> String` | exact value | Formats values for the tooltip and screen reader summary. |
+| `showTooltip` | `Boolean` | `true` | Show a tooltip for the selected slice. |
+| `showLegend` | `Boolean` | `false` | Show a legend of all slices, including hidden ones. |
+| `legendPosition` | `ChartLegendPosition` | `ChartLegendPosition.Bottom` | Where the legend sits. |
+| `legendToggleable` | `Boolean` | `false` | Tapping a legend item hides or shows its slice. The rest re-fill the circle. |
+| `animate` | `Boolean` | `true` | Play the intro sweep once. Later data changes snap to the new angles. |
+| `chartHeight` | `Dp` | `240.dp` | Height and width of the chart square. |
+
+#### PieSlice
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | `String` | Stable identifier for selection and legend toggling. |
+| `label` | `String` | Name shown in the legend, tooltip and screen reader summary. |
+| `value` | `Float` | The slice's share of the total. Values of 0 or less are not drawn. |
+| `color` | `Color` | Slice fill color. |
+
+## Radial Chart
+
+`RadialChart` draws one concentric ring per item, with the first item outermost. Each ring sweeps `value / max` of a full circle over a faint track. `max` is `maxValue` when you set it, otherwise the largest shown value. A single item with `centerContent` works as a circular progress indicator. Tap a ring to select it and show a tooltip with its label, exact value and percentage of max.
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import com.komoui.components.charts.RadialChart
+import com.komoui.components.charts.RadialItem
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val goals = listOf(
+        RadialItem(key = "move", label = "Move", value = 72f, color = MaterialTheme.styles.chart1),
+        RadialItem(key = "exercise", label = "Exercise", value = 45f, color = MaterialTheme.styles.chart2),
+        RadialItem(key = "stand", label = "Stand", value = 90f, color = MaterialTheme.styles.chart3),
+    )
+
+    RadialChart(
+        data = goals,
+        maxValue = 100f,
+        showLegend = true,
+    )
+}
+```
+
+### Progress indicator
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import com.komoui.components.charts.RadialChart
+import com.komoui.components.charts.RadialItem
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val progress = RadialItem("done", "Done", 72f, MaterialTheme.styles.chart1)
+
+    RadialChart(
+        data = listOf(progress),
+        maxValue = 100f,
+        centerContent = { Text("72%") },
+    )
+}
+```
+
+### RadialChart parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `data` | `List<RadialItem>` | required | Rings, outermost first. |
+| `modifier` | `Modifier` | `Modifier` | Modifier for the whole chart, including the legend. |
+| `maxValue` | `Float?` | `null` | Value that fills a ring. `null` uses the largest shown value. A value above it draws a full ring. |
+| `startAngle` | `Float` | `0f` | Where rings start, in degrees clockwise from 12 o'clock. |
+| `sweepAngle` | `Float` | `360f` | Sweep of a full ring in degrees, 0 to 360. |
+| `centerContent` | `(@Composable BoxScope.() -> Unit)?` | `null` | Content centered inside the innermost ring. |
+| `valueFormatter` | `(Float) -> String` | exact value | Formats values for the tooltip and screen reader summary. |
+| `showTooltip` | `Boolean` | `true` | Show a tooltip for the selected ring. |
+| `showLegend` | `Boolean` | `false` | Show a legend of all rings, including hidden ones. |
+| `legendPosition` | `ChartLegendPosition` | `ChartLegendPosition.Bottom` | Where the legend sits. |
+| `legendToggleable` | `Boolean` | `false` | Tapping a legend item hides or shows its ring. |
+| `animate` | `Boolean` | `true` | Play the intro sweep once. Later data changes snap to the new sweeps. |
+| `chartHeight` | `Dp` | `240.dp` | Height and width of the chart square. |
+| `ringThickness` | `Dp` | `16.dp` | Preferred ring thickness. Rings get thinner to fit when there are many. |
+| `ringGap` | `Dp` | `4.dp` | Gap between neighbouring rings. |
+| `innerRadiusFraction` | `Float` | `0.3f` | Smallest hole radius as a fraction of the outer radius, kept free of rings. |
+
+#### RadialItem
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | `String` | Stable identifier for selection and legend toggling. |
+| `label` | `String` | Name shown in the legend, tooltip and screen reader summary. |
+| `value` | `Float` | The ring's value. Negative or non-finite values draw an empty ring. |
+| `color` | `Color` | Ring color. The track behind it is a faint tint of the same color. |
+
+## ChartLegend
+
+`ChartLegend` is the dot-and-label legend the charts use. You can use it on its own, for example to build a custom chart or a shared legend for several charts. It keeps no state: you own `hiddenKeys` and update it in `onToggle`. With `onToggle = null` the legend is static.
+
+```kotlin
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.komoui.components.charts.ChartLegend
+import com.komoui.components.charts.ChartLegendItem
+import com.komoui.components.charts.ChartLegendPosition
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val items = listOf(
+        ChartLegendItem(key = "desktop", label = "Desktop", color = MaterialTheme.styles.chart1),
+        ChartLegendItem(key = "mobile", label = "Mobile", color = MaterialTheme.styles.chart2),
+    )
+    var hiddenKeys by remember { mutableStateOf(emptySet<String>()) }
+
+    ChartLegend(
+        items = items,
+        position = ChartLegendPosition.Bottom,
+        hiddenKeys = hiddenKeys,
+        onToggle = { key ->
+            hiddenKeys = if (key in hiddenKeys) hiddenKeys - key else hiddenKeys + key
+        },
+    )
+}
+```
+
+### ChartLegend parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `items` | `List<ChartLegendItem>` | required | Entries to show. An empty list draws nothing. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the legend container. |
+| `position` | `ChartLegendPosition` | `ChartLegendPosition.Bottom` | Arrangement of the items. |
+| `hiddenKeys` | `Set<String>` | `emptySet()` | Keys of items drawn dimmed and struck through. |
+| `onToggle` | `((key: String) -> Unit)?` | `null` | Called with an item's key when it is clicked. `null` makes the legend static. |
+
+#### ChartLegendItem
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | `String` | Stable identifier, passed to `onToggle` and matched against `hiddenKeys`. For a chart legend this is the series key. |
+| `label` | `String` | Text next to the dot. |
+| `color` | `Color` | Color of the dot. |
+
+#### ChartLegendPosition
+
+| Value | Description |
+|---|---|
+| `Top` | Above the chart, items in a centered wrapping row. |
+| `Bottom` | Below the chart, items in a centered wrapping row. |
+| `Start` | Left of the chart (right in right-to-left layouts), items in a column. |
+| `End` | Right of the chart (left in right-to-left layouts), items in a column. |
+
+Inside a chart, `legendPosition` places the legend next to the plot. When you use `ChartLegend` yourself, `position` only sets how items are arranged, so put it where you want it.

@@ -23,8 +23,8 @@ export function Hero({ onScrollTo }: HeroProps) {
 
         <p className="text-lg md:text-xl text-muted-foreground mb-12 leading-relaxed max-w-2xl mx-auto">
           KomoUI brings a modern, beautifully designed component library to
-          Jetpack Compose and Kotlin Multiplatform. Accessible, customizable,
-          and open source.
+          Compose Multiplatform for Android, iOS, desktop and web. Accessible,
+          customizable, and open source.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">

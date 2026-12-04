@@ -108,7 +108,7 @@ export function homeMeta() {
     name: "KomoUI",
     url: "https://komoui.site",
     description:
-      "KomoUI is a Kotlin Multiplatform UI library for Jetpack Compose, providing beautifully designed components that you can copy and paste into your apps.",
+      "KomoUI is a Compose Multiplatform UI library for Android, iOS, desktop and web, providing beautifully designed components you add with one Gradle dependency.",
     publisher: {
       "@type": "Organization",
       name: "KomoUI",
@@ -122,7 +122,7 @@ export function homeMeta() {
     "@type": "SoftwareSourceCode",
     name: "KomoUI",
     description:
-      "Kotlin Multiplatform UI components for Jetpack Compose, inspired by shadcn/ui.",
+      "Compose Multiplatform UI components for Android, iOS, desktop and web, inspired by shadcn/ui.",
     codeRepository: GITHUB_URL,
     programmingLanguage: "Kotlin",
     license: "https://opensource.org/licenses/MIT",
@@ -135,13 +135,13 @@ export function homeMeta() {
       {
         name: "description",
         content:
-          "KomoUI is a Kotlin Multiplatform UI library for Jetpack Compose, providing beautifully designed components that you can copy and paste into your apps.",
+          "KomoUI is a Compose Multiplatform UI library for Android, iOS, desktop and web, providing beautifully designed components you add with one Gradle dependency.",
       },
       { property: "og:title", content: "KomoUI" },
       {
         property: "og:description",
         content:
-          "KomoUI is a Kotlin Multiplatform UI library for Jetpack Compose, providing beautifully designed components that you can copy and paste into your apps.",
+          "KomoUI is a Compose Multiplatform UI library for Android, iOS, desktop and web, providing beautifully designed components you add with one Gradle dependency.",
       },
       { property: "og:image", content: "https://komoui.site/og-image.png" },
       { property: "og:image:type", content: "image/png" },
@@ -156,7 +156,7 @@ export function homeMeta() {
       {
         name: "twitter:description",
         content:
-          "KomoUI is a Kotlin Multiplatform UI library for Jetpack Compose, providing beautifully designed components that you can copy and paste into your apps.",
+          "KomoUI is a Compose Multiplatform UI library for Android, iOS, desktop and web, providing beautifully designed components you add with one Gradle dependency.",
       },
       { name: "twitter:image", content: "https://komoui.site/og-image.png" },
       { name: "twitter:image:alt", content: OG_IMAGE_ALT },
@@ -175,7 +175,7 @@ export function componentsIndexMeta(
     "@type": "CollectionPage",
     name: "Components - KomoUI",
     description:
-      "Browse all KomoUI components for Jetpack Compose. Buttons, inputs, dialogs, navigation, and more.",
+      "Browse all KomoUI components for Compose Multiplatform on Android, iOS, desktop and web. Buttons, inputs, dialogs, navigation, and more.",
     url: "https://komoui.site/docs/components",
     hasPart: components.map(({ name, url }) => ({
       "@type": "WebPage",
@@ -205,13 +205,13 @@ export function componentsIndexMeta(
       {
         name: "description",
         content:
-          "Browse all KomoUI components for Jetpack Compose. Buttons, inputs, dialogs, navigation, and more.",
+          "Browse all KomoUI components for Compose Multiplatform on Android, iOS, desktop and web. Buttons, inputs, dialogs, navigation, and more.",
       },
       { property: "og:title", content: "Components - KomoUI" },
       {
         property: "og:description",
         content:
-          "Browse all KomoUI components for Jetpack Compose. Buttons, inputs, dialogs, navigation, and more.",
+          "Browse all KomoUI components for Compose Multiplatform on Android, iOS, desktop and web. Buttons, inputs, dialogs, navigation, and more.",
       },
       { property: "og:image", content: "https://komoui.site/og-image.png" },
       { property: "og:image:type", content: "image/png" },
@@ -226,7 +226,7 @@ export function componentsIndexMeta(
       {
         name: "twitter:description",
         content:
-          "Browse all KomoUI components for Jetpack Compose. Buttons, inputs, dialogs, navigation, and more.",
+          "Browse all KomoUI components for Compose Multiplatform on Android, iOS, desktop and web. Buttons, inputs, dialogs, navigation, and more.",
       },
       { name: "twitter:image", content: "https://komoui.site/og-image.png" },
       { name: "twitter:image:alt", content: OG_IMAGE_ALT },

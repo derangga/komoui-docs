@@ -5,6 +5,7 @@
     "---Get Started---",
     "introduction",
     "installation",
+    "migration",
     "theming",
     "tailwind-to-kotlin",
     "[Cuboid][Components](/docs/components)",

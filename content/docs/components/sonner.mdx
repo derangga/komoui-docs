@@ -1,20 +1,20 @@
 ---
 title: Sonner
-description: An opinionated toast notification component for Jetpack Compose and Kotlin Multiplatform.
+description: An opinionated toast notification component for Compose Multiplatform.
 ---
+
+Sonner shows toast notifications. `SonnerProvider` is a global object, so you can show a toast from any composable or ViewModel. `SonnerHost` renders them, and it works in any container. A `Scaffold` is not required.
+
+There are six variants: `Default`, `Destructive`, `Success`, `Info`, `Warning` and `Loading`. Toasts can be swiped away, and you can turn that off per toast.
 
 ## Configuration
 
-To use a Sonner (snackbar) komoui, you need to use `Scaffold` as a root composable component. The Sonner will be registered as global component. This is to prevent a common issue where Snackbars disappear when navigating between screens in Compose because each screen can have its own `Scaffold`. This idea was inspired by [Philipp Lackner](https://youtu.be/KFazs62lIkE?si=k88c6SstKwGdLWC6)
+Add one `SonnerHost` at the root of your app and pair it with `rememberSonnerHostState()`. The host state collects `SonnerProvider.events` and shows each event for you, including running the action when the user taps the action button. Because the host is registered globally, toasts do not disappear when you navigate between screens. This idea was inspired by [Philipp Lackner](https://youtu.be/KFazs62lIkE?si=k88c6SstKwGdLWC6)
 
 ```kotlin
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import com.komoui.themes.KomoTheme
-import com.komoui.components.sooner.ObserveAsEvent
-import com.komoui.components.sooner.SonnerHost
-import com.komoui.components.sooner.SonnerProvider
-import com.komoui.components.sooner.showSonner
+import com.komoui.components.sonner.SonnerHost
+import com.komoui.components.sonner.rememberSonnerHostState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,26 +22,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             KomoTheme {
-                val scope = rememberCoroutineScope()
-                val snackbarHostState = remember { SnackbarHostState() }
-                ObserveAsEvent(SonnerProvider.events) { event ->
-                    scope.launch {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        val result = snackbarHostState.showSonner(event)
-
-                        if (result == SnackbarResult.ActionPerformed) {
-                            event.action?.execute()
-                        }
-                    }
-                }
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    snackbarHost = {
-                        SonnerHost(hostState = snackbarHostState)
-                    },
-                ) { ip ->
+                val sonnerHostState = rememberSonnerHostState()
+                Box(modifier = Modifier.fillMaxSize()) {
                     // Your entire app navigation or root layout
-                    AppNavigation(modifier = Modifier.padding(ip))
+                    AppNavigation()
+                    SonnerHost(
+                        hostState = sonnerHostState,
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    )
                 }
             }
         }
@@ -49,13 +37,29 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-## ObserveAsEvent
+Keep exactly one `rememberSonnerHostState()` in your app. Each event reaches only one collector, so a second host takes toasts away from the first.
 
-`ObserveAsEvent` is a lifecycle-aware composable utility that collects a `Flow` and treats each emission as a one-time event. It only collects when the composable is in the `STARTED` lifecycle state, preventing duplicate deliveries on recomposition or configuration changes.
+If you already use a `Scaffold`, pass the host to its `snackbarHost` slot instead:
 
 ```kotlin
-import com.komoui.components.sooner.ObserveAsEvent
-import com.komoui.components.sooner.SonnerProvider
+val sonnerHostState = rememberSonnerHostState()
+
+Scaffold(
+    snackbarHost = { SonnerHost(hostState = sonnerHostState) }
+) { padding ->
+    AppNavigation(modifier = Modifier.padding(padding))
+}
+```
+
+Toasts show one at a time. The next toast waits until the current one times out or is dismissed.
+
+## ObserveAsEvent
+
+`ObserveAsEvent` is a lifecycle-aware composable utility that collects a `Flow` and treats each emission as a one-time event. It only collects when the composable is in the `STARTED` lifecycle state, preventing duplicate deliveries on recomposition or configuration changes. `rememberSonnerHostState()` uses it internally, so you only need it to handle events yourself.
+
+```kotlin
+import com.komoui.components.sonner.ObserveAsEvent
+import com.komoui.components.sonner.SonnerProvider
 
 ObserveAsEvent(
     flow = SonnerProvider.events,
@@ -77,8 +81,8 @@ ObserveAsEvent(
 
 ```kotlin
 import com.komoui.components.Button
-import com.komoui.components.sooner.SonnerAction
-import com.komoui.components.sooner.SonnerProvider
+import com.komoui.components.sonner.SonnerAction
+import com.komoui.components.sonner.SonnerProvider
 
 @Composable
 fun ExamplePage() {
@@ -125,8 +129,8 @@ fun ExamplePage() {
 
 ```kotlin
 import com.komoui.components.Button
-import com.komoui.components.sooner.SonnerAction
-import com.komoui.components.sooner.SonnerProvider
+import com.komoui.components.sonner.SonnerAction
+import com.komoui.components.sonner.SonnerProvider
 
 @Composable
 fun ExamplePage() {
@@ -174,8 +178,8 @@ fun ExamplePage() {
 
 ```kotlin
 import com.komoui.components.Button
-import com.komoui.components.sooner.SonnerAction
-import com.komoui.components.sooner.SonnerProvider
+import com.komoui.components.sonner.SonnerAction
+import com.komoui.components.sonner.SonnerProvider
 
 @Composable
 fun ExamplePage() {
@@ -213,6 +217,228 @@ fun ExamplePage() {
 
 </Tabs>
 
+## Showing Toasts
+
+`SonnerProvider.showMessage` shows a `Default` toast and `SonnerProvider.showError` shows a `Destructive` toast. Both are suspend functions, so call them from a coroutine. See Basic Usage, Destructive and With Action above.
+
+`Success`, `Info` and `Warning` have no function on `SonnerProvider`. Send them through the host state with `showSonner`:
+
+```kotlin
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.komoui.components.Button
+import com.komoui.components.sonner.SonnerEvent
+import com.komoui.components.sonner.SonnerVariant
+import com.komoui.components.sonner.showSonner
+import kotlinx.coroutines.launch
+
+@Composable
+fun SaveButton(sonnerHostState: SnackbarHostState) {
+    val scope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            scope.launch {
+                sonnerHostState.showSonner(
+                    SonnerEvent(
+                        message = "Saved",
+                        subMessage = "Your changes are live.",
+                        variant = SonnerVariant.Success
+                    )
+                )
+            }
+        }
+    ) {
+        Text("Save")
+    }
+}
+```
+
+`showSonner` suspends until the toast is gone, and it runs the event's action when the user taps the action button. Do not call `event.action?.execute()` again yourself.
+
+### Loading, then result
+
+`SonnerProvider.promise` shows a `Loading` toast while your block runs, then shows a `Success` or `Destructive` toast with the result. It returns a `Result<T>`, so handle failures from the return value. A failure in the block becomes an error toast and does not crash the caller. A `CancellationException` is rethrown and never shown as a toast.
+
+```kotlin
+import androidx.compose.runtime.rememberCoroutineScope
+import com.komoui.components.sonner.SonnerProvider
+import kotlinx.coroutines.launch
+
+@Composable
+fun Example() {
+    val scope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            scope.launch {
+                val result: Result<User> = SonnerProvider.promise(
+                    loading = "Saving profile...",
+                    success = { user -> "Saved ${user.name}" },
+                    error = { e -> "Could not save: ${e.message}" }
+                ) {
+                    repository.saveProfile(draft)
+                }
+
+                result.onSuccess { navigateBack() }
+            }
+        }
+    ) {
+        Text("Save profile")
+    }
+}
+```
+
+The loading toast closes as soon as the block ends. The user cannot swipe it away.
+
+## Variants
+
+| Variant | Look | Shown with |
+| --- | --- | --- |
+| `Default` | Theme snackbar and foreground colors | `SonnerProvider.showMessage` |
+| `Destructive` | Theme destructive colors | `SonnerProvider.showError` |
+| `Success` | Solid green container with white content | `showSonner` or `promise` |
+| `Info` | Tinted border and content | `showSonner` |
+| `Warning` | Tinted border and content | `showSonner` |
+| `Loading` | Neutral colors with a spinner | `showSonner` or `promise` |
+
+```kotlin
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.komoui.components.Button
+import com.komoui.components.sonner.SonnerEvent
+import com.komoui.components.sonner.SonnerVariant
+import com.komoui.components.sonner.showSonner
+import kotlinx.coroutines.launch
+
+@Composable
+fun Example(sonnerHostState: SnackbarHostState) {
+    val scope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            scope.launch {
+                sonnerHostState.showSonner(SonnerEvent("Heads up", variant = SonnerVariant.Info))
+                sonnerHostState.showSonner(SonnerEvent("Storage almost full", variant = SonnerVariant.Warning))
+            }
+        }
+    ) {
+        Text("Show toasts")
+    }
+}
+```
+
+## Dismissing
+
+Swipe to dismiss is on by default. The user can swipe a toast sideways to close it, including toasts with `SnackbarDuration.Indefinite`.
+
+`showMessage` and `showError` have no option to turn swiping off. To make a toast that cannot be swiped, send it with `showSonner` and set `dismissible = false`:
+
+```kotlin
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.komoui.components.Button
+import com.komoui.components.sonner.SonnerEvent
+import com.komoui.components.sonner.showSonner
+import kotlinx.coroutines.launch
+
+@Composable
+fun Example(sonnerHostState: SnackbarHostState) {
+    val scope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            scope.launch {
+                sonnerHostState.showSonner(
+                    SonnerEvent(
+                        message = "Uploading",
+                        duration = SnackbarDuration.Indefinite,
+                        dismissible = false
+                    )
+                )
+            }
+        }
+    ) {
+        Text("Upload")
+    }
+}
+```
+
+If you build a `SonnerVisualsImpl` yourself, set `dismissible = false` there:
+
+```kotlin
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.komoui.components.Button
+import com.komoui.components.sonner.SonnerVisualsImpl
+import kotlinx.coroutines.launch
+
+@Composable
+fun Example(sonnerHostState: SnackbarHostState) {
+    val scope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            scope.launch {
+                sonnerHostState.showSnackbar(
+                    SonnerVisualsImpl(
+                        message = "Uploading",
+                        actionLabel = null,
+                        withDismissAction = false,
+                        duration = SnackbarDuration.Indefinite,
+                        dismissible = false
+                    )
+                )
+            }
+        }
+    ) {
+        Text("Upload")
+    }
+}
+```
+
+### Dismiss when a job completes
+
+Set `dismissOn` to a `Job` to close the toast when that job completes. If the job completes while the toast is still waiting in the queue, the toast is skipped and never shown. `SonnerProvider.promise` uses this for its loading toast.
+
+```kotlin
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.komoui.components.Button
+import com.komoui.components.sonner.SonnerEvent
+import com.komoui.components.sonner.SonnerVariant
+import com.komoui.components.sonner.showSonner
+import kotlinx.coroutines.launch
+
+@Composable
+fun Example(sonnerHostState: SnackbarHostState) {
+    val scope = rememberCoroutineScope()
+
+    Button(
+        onClick = {
+            val upload = scope.launch { repository.upload(file) }
+
+            scope.launch {
+                sonnerHostState.showSonner(
+                    SonnerEvent(
+                        message = "Uploading",
+                        variant = SonnerVariant.Loading,
+                        duration = SnackbarDuration.Indefinite,
+                        dismissOn = upload,
+                        dismissible = false
+                    )
+                )
+            }
+        }
+    ) {
+        Text("Upload")
+    }
+}
+```
+
 ---
 
 ## API Reference
@@ -225,6 +451,7 @@ Singleton object for dispatching snackbar events. Call its suspend functions fro
 | --- | --- | --- |
 | `showMessage` | See below | Shows a `Default`-variant snackbar |
 | `showError` | See below | Shows a `Destructive`-variant snackbar |
+| `promise` | `loading`, `success`, `error`, `block` | Shows a `Loading` toast while `block` runs, then a `Success` or `Destructive` toast. Returns `Result<T>` |
 
 Both `showMessage` and `showError` share the same parameter signature:
 
@@ -235,6 +462,28 @@ Both `showMessage` and `showError` share the same parameter signature:
 | `action` | `SonnerAction?` | `null` | Optional action button configuration |
 | `withDismissAction` | `Boolean` | `false` | Whether to show a dismiss (close) button |
 | `duration` | `SnackbarDuration` | `Short` | How long the snackbar stays visible |
+
+`SonnerProvider` also exposes `events`, a `Flow<SonnerEvent>` that `rememberSonnerHostState()` collects.
+
+#### `promise`
+
+```kotlin
+suspend fun <T> promise(
+    loading: String,
+    success: (T) -> String,
+    error: (Throwable) -> String,
+    block: suspend () -> T
+): Result<T>
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `loading` | `String` | Message of the loading toast |
+| `success` | `(T) -> String` | Builds the success message from the value returned by `block` |
+| `error` | `(Throwable) -> String` | Builds the error message from the exception thrown by `block` |
+| `block` | `suspend () -> T` | The work to run |
+
+Returns `Result.success` with the value of `block`, or `Result.failure` with its exception. A `CancellationException` is rethrown.
 
 ### SonnerEvent
 
@@ -248,6 +497,8 @@ Data class representing a snackbar event dispatched through `SonnerProvider`.
 | `withDismissAction` | `Boolean` | `false` | Whether to show a dismiss button |
 | `variant` | `SonnerVariant` | `Default` | Visual variant of the snackbar |
 | `duration` | `SnackbarDuration` | `Short` | Display duration |
+| `dismissOn` | `Job?` | `null` | Dismisses the snackbar when this job completes. If the snackbar is still queued, it is skipped |
+| `dismissible` | `Boolean` | `true` | Whether the user can swipe the snackbar away |
 
 ### SonnerAction
 
@@ -265,7 +516,11 @@ Enum controlling the visual style of the snackbar.
 | Value | Description |
 | --- | --- |
 | `Default` | Standard snackbar using theme snackbar/foreground colors |
-| `Destructive` | Error/warning style using theme destructive colors |
+| `Destructive` | Error style using theme destructive colors |
+| `Success` | Solid green container with white content |
+| `Info` | Tinted border and content |
+| `Warning` | Tinted border and content |
+| `Loading` | Neutral colors with a spinner, for in-progress notifications |
 
 ### Sonner
 
@@ -281,9 +536,18 @@ The core snackbar composable. Rendered automatically by `SonnerHost`; you typica
 | `onDismiss` | `(() -> Unit)?` | `null` | Callback for the dismiss button |
 | `variant` | `SonnerVariant` | `Default` | Visual variant |
 
+### rememberSonnerHostState
+
+Creates and remembers a `SnackbarHostState` that is already wired to `SonnerProvider`. It collects `SonnerProvider.events` for as long as it is in the composition and shows each event with `showSonner`. Pair the returned state with a `SonnerHost`.
+
+```kotlin
+@Composable
+fun rememberSonnerHostState(): SnackbarHostState
+```
+
 ### SonnerHost
 
-A `SnackbarHost` wrapper that renders `SonnerVisualsImpl` visuals using `Sonner` and falls back to the default Material 3 `Snackbar` for any other visuals.
+A `SnackbarHost` wrapper that renders `SonnerVisualsImpl` visuals using `Sonner` and falls back to the default Material 3 `Snackbar` for any other visuals. It does not need a `Scaffold`. Each Sonner toast can be swiped away unless its `dismissible` is `false`.
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -308,15 +572,16 @@ Lifecycle-aware composable that collects a `Flow` and invokes `onEvent` for each
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `message` | `String` | - | Primary message text |
-| `actionLabel` | `String?` | `null` | Optional action button label |
-| `withDismissAction` | `Boolean` | `false` | Whether to show a dismiss button |
+| `actionLabel` | `String?` | - | Action button label, or `null` for none |
+| `withDismissAction` | `Boolean` | - | Whether to show a dismiss button |
 | `duration` | `SnackbarDuration` | - | Display duration |
 | `subMessage` | `String?` | `null` | Optional secondary message |
 | `variant` | `SonnerVariant` | `Default` | Visual variant |
+| `dismissible` | `Boolean` | `true` | Whether the user can swipe the snackbar away |
 
 #### `SnackbarHostState.showSonner`
 
-Extension function that converts a `SonnerEvent` into `SonnerVisualsImpl` and shows it via the host state.
+Extension function that converts a `SonnerEvent` into `SonnerVisualsImpl` and shows it via the host state. It runs `SonnerAction.execute` when the user taps the action button, so do not call it again. If `dismissOn` is set, the toast is dismissed when the job completes.
 
 ```kotlin
 suspend fun SnackbarHostState.showSonner(event: SonnerEvent): SnackbarResult

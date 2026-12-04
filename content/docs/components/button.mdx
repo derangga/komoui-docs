@@ -1,6 +1,6 @@
 ---
 title: Button
-description: A Jetpack Compose button with default, destructive, secondary, outline, ghost and link variants, multiple sizes, and icon support.
+description: A Compose Multiplatform button with default, destructive, secondary, outline, ghost and link variants, multiple sizes, and icon support.
 ---
 
 Button is a pressable component that supports six visual variants (`Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`) and six size presets. It has built-in loading and disabled states, an optional full-width layout, and a dedicated `IconButton` composable for icon-only use cases.
@@ -237,6 +237,8 @@ fun Example() {
 
 Use `IconButton` for icon-only buttons. It defaults to `ButtonVariant.Ghost` and `ButtonSize.Icon`.
 
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
+
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
@@ -246,6 +248,9 @@ Use `IconButton` for icon-only buttons. It defaults to `ButtonVariant.Ghost` and
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material3.Icon
 import com.komoui.components.IconButton
 
 @Composable
@@ -273,6 +278,8 @@ fun Example() {
 
 ## With Icon
 
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
+
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
@@ -282,6 +289,9 @@ fun Example() {
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material3.Icon
 import com.komoui.components.Button
 
 @Composable
@@ -322,7 +332,7 @@ fun Example() {
 | `enabled` | `Boolean` | `true` | When false, the button is non-interactive and visually dimmed |
 | `loading` | `Boolean` | `false` | When true, shows a spinner and disables interaction |
 | `fullWidth` | `Boolean` | `false` | When true, the button fills the available width |
-| `shape` | `Shape` | `RoundedCornerShape(radius.md)` | Shape of the button container |
+| `shape` | `Shape` | `LocalButtonGroupShape.current ?: RoundedCornerShape(radius.md)` | Shape of the button container. Inside a `ButtonGroup` it defaults to the item's joined shape. |
 | `contentPadding` | `PaddingValues?` | `null` | Overrides size-derived content padding when non-null |
 | `color` | `ButtonColors?` | `null` | Overrides variant-derived colors when non-null |
 | `content` | `@Composable RowScope.() -> Unit` | - | Content displayed inside the button |
@@ -338,7 +348,7 @@ A convenience composable for icon-only buttons. Thin wrapper around `Button` wit
 | `variant` | `ButtonVariant` | `ButtonVariant.Ghost` | Visual style of the button |
 | `size` | `ButtonSize` | `ButtonSize.Icon` | Size preset |
 | `enabled` | `Boolean` | `true` | When false, the button is non-interactive and visually dimmed |
-| `shape` | `Shape` | `RoundedCornerShape(radius.md)` | Shape of the button container |
+| `shape` | `Shape` | `LocalButtonGroupShape.current ?: RoundedCornerShape(radius.md)` | Shape of the button container. Inside a `ButtonGroup` it defaults to the item's joined shape. |
 | `color` | `ButtonColors?` | `null` | Overrides variant-derived colors when non-null |
 | `content` | `@Composable RowScope.() -> Unit` | - | Icon content displayed inside the button |
 
@@ -363,4 +373,6 @@ A convenience composable for icon-only buttons. Thin wrapper around `Button` wit
 | `Lg` | 44 dp height | Large |
 | `Icon` | 36 × 36 dp | Square; for icon-only buttons |
 | `IconSm` | 28 × 28 dp | Small square; for compact icon-only buttons |
+
+Outside a `ButtonGroup`, every button reserves a 48 dp touch target through `minimumInteractiveComponentSize`, so `Xs` (32 dp) and `IconSm` (28 dp) stay easy to tap while the visible button keeps its size. Inside a `ButtonGroup` the 48 dp target is skipped so items touch each other.
 

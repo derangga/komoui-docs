@@ -17,6 +17,7 @@ description: A date picker component that combines a clickable input field with 
 
 ```kotlin
 import com.komoui.components.DatePicker
+import com.komoui.themes.styles
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -50,12 +51,18 @@ fun Example() {
 
 Pass a composable to `leadingIcon` to render an icon at the start of the input field. Use `trailingIcon` for the end.
 
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
+
 <Tabs items={["Code"]}>
 
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.Icon
 import com.komoui.components.DatePicker
+import com.komoui.themes.styles
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -98,6 +105,7 @@ Use `DateRangePicker` to let the user select a start and end date. The first tap
 ```kotlin
 import com.komoui.components.DateRange
 import com.komoui.components.DateRangePicker
+import com.komoui.themes.styles
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -204,6 +212,30 @@ fun Example() {
 }
 ```
 
+## Error and Disabled
+
+Set `isError` to draw the input border with `fieldColors.errorBorder`, and pass `supportingText` to show a message below the input. Set `enabled = false` to dim the input and stop it from opening the popup. These parameters work the same on `DateRangePicker`.
+
+```kotlin
+import com.komoui.components.DatePicker
+import kotlinx.datetime.LocalDate
+
+@Composable
+fun Example() {
+    var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
+
+    DatePicker(
+        selectedDate = selectedDate,
+        onDateSelected = { selectedDate = it },
+        modifier = Modifier.width(280.dp),
+        isError = selectedDate == null,
+        supportingText = "Choose a date to continue"
+    )
+}
+```
+
+> The input shows its focus border for keyboard focus only. Tapping or clicking it does not leave it focus-bordered. The border still uses `focusedBorder` while the input is pressed and while the popup is open. `isError` overrides all of these.
+
 ## Custom Colors
 
 The `colors` parameter is forwarded to the internal `Calendar` popup. Use `CalendarDefaults.colors { copy(...) }` to override specific tokens.
@@ -211,6 +243,7 @@ The `colors` parameter is forwarded to the internal `Calendar` popup. Use `Calen
 ```kotlin
 import com.komoui.components.CalendarDefaults
 import com.komoui.components.DatePicker
+import com.komoui.themes.styles
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -234,6 +267,30 @@ fun Example() {
 
 See [Calendar: CalendarStyle](/docs/components/calendar) for the full token reference.
 
+To change the colors of the input itself, pass `fieldColors` with `KomoFieldDefaults.colors { copy(...) }`. See [`FieldColors`](#fieldcolors).
+
+```kotlin
+import com.komoui.components.DatePicker
+import com.komoui.themes.KomoFieldDefaults
+import com.komoui.themes.styles
+import kotlinx.datetime.LocalDate
+
+@Composable
+fun Example() {
+    var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
+    val accent = MaterialTheme.styles.chart3
+
+    DatePicker(
+        selectedDate = selectedDate,
+        onDateSelected = { selectedDate = it },
+        modifier = Modifier.width(280.dp),
+        fieldColors = KomoFieldDefaults.colors {
+            copy(focusedBorder = accent)
+        }
+    )
+}
+```
+
 ---
 
 ## API Reference
@@ -244,11 +301,15 @@ See [Calendar: CalendarStyle](/docs/components/calendar) for the full token refe
 |---|---|---|---|
 | `modifier` | `Modifier` | `Modifier` | Applied to the date picker container. |
 | `selectedDate` | `LocalDate?` | `null` | The currently selected date. |
-| `dateTimeFormat` | `DateFormatter?` | `null` | Format for the displayed date. Defaults to `"MMM dd, yyyy"`. |
+| `dateTimeFormat` | `DateFormatter?` | `null` | Format for the displayed date. Defaults to `"MMM dd, yyyy"`. See [DateFormatter](#dateformatter). |
 | `onDateSelected` | `(LocalDate) -> Unit` | - | Called when the user selects a date. |
 | `placeholder` | `String` | `"Pick a date"` | Text shown when no date is selected. |
+| `enabled` | `Boolean` | `true` | When `false`, the input is dimmed and does not open the popup. |
+| `isError` | `Boolean` | `false` | When `true`, the input border uses `fieldColors.errorBorder` and `supportingText` uses `fieldColors.errorSupportingText`. |
+| `supportingText` | `String?` | `null` | Text shown below the input. |
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which calendar dates are tappable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens forwarded to the popup calendar. |
+| `fieldColors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the input field. See [`FieldColors`](#fieldcolors). |
 | `leadingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the start of the input field. |
 | `trailingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the end of the input field. |
 
@@ -261,8 +322,12 @@ See [Calendar: CalendarStyle](/docs/components/calendar) for the full token refe
 | `dateTimeFormat` | `DateFormatter?` | `null` | Format for the displayed dates. Defaults to `"MMM dd, yyyy"`. |
 | `onRangeSelected` | `(DateRange) -> Unit` | - | Called when the user completes a range selection. |
 | `placeholder` | `String` | `"Pick a date range"` | Text shown when no range is selected. |
+| `enabled` | `Boolean` | `true` | When `false`, the input is dimmed and does not open the popup. |
+| `isError` | `Boolean` | `false` | When `true`, the input border uses `fieldColors.errorBorder` and `supportingText` uses `fieldColors.errorSupportingText`. |
+| `supportingText` | `String?` | `null` | Text shown below the input. |
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which calendar dates are tappable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens forwarded to the popup calendar. |
+| `fieldColors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the input field. See [`FieldColors`](#fieldcolors). |
 | `leadingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the start of the input field. |
 | `trailingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the end of the input field. |
 
@@ -275,11 +340,34 @@ A KMP-compatible date formatter. Use it instead of `java.time.format.DateTimeFor
 | `DateFormatter.ofPattern(pattern)` | Creates a `DateFormatter` for the given pattern string. |
 | `format(date: LocalDate): String` | Formats a `LocalDate` to a display string. |
 
-Supported patterns:
+Pattern tokens, shown for 5 January 2025:
 
-| Pattern | Example output |
-|---|---|
-| `"MMM dd, yyyy"` | `Jan 05, 2025` |
+| Token | Meaning | Example output |
+|---|---|---|
+| `yyyy` | Four-digit year | `2025` |
+| `yy` | Two-digit year | `25` |
+| `MMMM` | Full month name | `January` |
+| `MMM` | Short month name | `Jan` |
+| `MM` | Month number, zero-padded | `01` |
+| `M` | Month number | `1` |
+| `dd` | Day of month, zero-padded | `05` |
+| `d` | Day of month | `5` |
+
+Any other character is printed as it is, so `"dd/MM/yyyy"` gives `05/01/2025`. Month names are always English. In `DateRangePicker`, the formatter is applied to both dates and the two are joined with ` - `.
+
+### FieldColors
+
+`FieldColors` is shared by `DatePicker`, `DateRangePicker`, `Select` and `ComboBox`. Use `KomoFieldDefaults.colors { copy(...) }` to override single tokens.
+
+| Field | Type | Description |
+|---|---|---|
+| `text` | `Color` | Color of the formatted date. |
+| `placeholder` | `Color` | Color of the placeholder. |
+| `border` | `Color` | Border color at rest. |
+| `focusedBorder` | `Color` | Border color on keyboard focus, while pressed, and while the popup is open. |
+| `errorBorder` | `Color` | Border color when `isError = true`. It wins over every other state. |
+| `supportingText` | `Color` | Color of `supportingText`. |
+| `errorSupportingText` | `Color` | Color of `supportingText` when `isError = true`. |
 
 ### DateRange
 

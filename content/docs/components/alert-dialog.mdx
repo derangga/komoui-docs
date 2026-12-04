@@ -87,12 +87,13 @@ fun Example() {
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `onDismissRequest` | `() -> Unit` | - | Called when the user taps outside the dialog or presses back. |
+| `onDismissRequest` | `() -> Unit` | - | Called when the dialog asks to be dismissed. With the default `properties`, back press and outside taps do not, so only your own buttons call it. |
 | `open` | `Boolean` | - | Controls whether the dialog is shown. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the dialog's content card. |
 | `title` | `@Composable () -> Unit` | - | Header slot; conventionally wraps content in `AlertDialogTitle`. |
 | `description` | `@Composable () -> Unit` | - | Body slot; conventionally wraps content in `AlertDialogDescription`. |
 | `actions` | `@Composable () -> Unit` | - | Footer slot rendered in a right-aligned `Row`. Place `AlertDialogCancel` and `AlertDialogAction` here. |
+| `properties` | `DialogProperties` | `DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)` | Compose `DialogProperties`. The default blocks dismissal by back press and outside tap, so the user must pick an action. Pass your own to allow either. |
 
 ### AlertDialogTitle
 

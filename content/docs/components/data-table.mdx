@@ -8,7 +8,7 @@ description: Low-level table primitives plus a typed DataTable with sorting, row
 This page documents two layers that ship from the same `Table.kt` source:
 
 - **Table primitives**: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`. Use these when you want full control over layout, custom headers, or non-rectangular data.
-- **`DataTable<T>`**: a typed, batteries-included data table. It owns state for sorting, optional checkbox selection, and Previous/Next pagination, and lets you swap in a custom pagination UI through a slot.
+- **`DataTable<T>`**: a typed, batteries-included data table. It handles sorting, optional checkbox selection, and numbered pagination with an optional rows-per-page picker. Each piece of state is uncontrolled by default and can be controlled when you pass a value, and a slot lets you swap in a custom pagination UI.
 
 Both layers share the same horizontal-scroll model: the table is **not** shrunk to viewport on mobile. Declare each column's width as a fixed `Dp` and the wrapper will scroll horizontally when needed. Header and body cells in the same column must share the same `Modifier.width(...)` so the columns line up.
 
@@ -180,7 +180,23 @@ fun TableWithFooterExample() {
 
 ## Data Table
 
-`DataTable<T>` accepts your full unsorted, unpaginated `items` list and a list of `DataTableColumn<T>` definitions. It handles sorting, optional selection, and Previous/Next pagination internally; pass `onSortChange` / `onSelectionChange` if you need to observe.
+`DataTable<T>` accepts your full unsorted, unpaginated `items` list and a list of `DataTableColumn<T>` definitions. It sorts, selects and paginates internally. By default the footer is numbered pages, centered below the table.
+
+### Controlled and uncontrolled state
+
+Sort, selection, page index and page size each work in one of two modes:
+
+- **Uncontrolled**: the table owns the state. Seed it with an `initial*` parameter and observe changes with an `on*Change` callback.
+- **Controlled**: pass the value (non-null) and the table shows exactly that. You update your own state in the matching `on*Change` callback.
+
+| State | Uncontrolled (initial value) | Controlled (value) | Callback |
+|---|---|---|---|
+| Sort | `initialSort` | `sort` | `onSortChange` |
+| Selection | starts empty | `selectedKeys` | `onSelectionChange` |
+| Page index | `initialPageIndex` | `pageIndex` | `onPageIndexChange` |
+| Page size | `initialPageSize` | `pageSize` | `onPageSizeChange` |
+
+Selection is stored as row keys (the values returned by `rowKey`), not as items. This keeps it correct when `items` is refreshed with new instances.
 
 Each column declares:
 
@@ -253,7 +269,7 @@ fun BasicDataTableExample() {
 
 ## Sorting
 
-Set `sortable = true` on a column and supply a `comparator`. Clicking the header cycles through `NONE → ASC → DESC → NONE`. The active column shows an up/down arrow; unsorted sortable columns show a `UnfoldMore` icon. Observe changes with `onSortChange`, and seed an initial state with `initialSort = SortState(columnId = "amount", direction = SortDirection.DESC)`.
+Set `sortable = true` on a column and supply a `comparator`. Clicking the header cycles through `NONE → ASC → DESC → NONE`. The active column shows an up/down arrow; unsorted sortable columns show a `UnfoldMore` icon. Seed an initial state with `initialSort = SortState(columnId = "amount", direction = SortDirection.DESC)` and observe changes with `onSortChange`. To own the state yourself, pass `sort` and update it in `onSortChange`.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -315,7 +331,9 @@ fun SortableDataTableExample() {
 
 ## Row selection
 
-Set `enableSelection = true` and `DataTable` auto-prepends a checkbox column (`selectionColumnWidth = 48.dp` by default). The header checkbox toggles **all rows on the current page**, and `onSelectionChange` emits the full `Set<T>` of selected items across all pages. A summary line below the table reads `"N of M row(s) selected."`.
+Set `enableSelection = true` and `DataTable` auto-prepends a checkbox column (`selectionColumnWidth = 48.dp` by default). The header checkbox toggles **all rows on the current page**, and `onSelectionChange` emits the full `Set<Any>` of selected **row keys** (the values returned by `rowKey`) across all pages, not the items. A summary line below the table reads `"N of M row(s) selected."`.
+
+To control the selection, pass `selectedKeys` and update it in `onSelectionChange`. This also lets you clear it from code.
 
 > The underlying `Checkbox` doesn't support an indeterminate visual, so the header checkbox is "checked" iff every row on the current page is selected. Toggling it adds or removes the current page's rows from the selection set.
 
@@ -340,11 +358,13 @@ import com.komoui.components.DataTableColumn
 
 @Composable
 fun SelectableDataTableExample() {
-    var selected by remember { mutableStateOf<Set<Payment>>(emptySet()) }
+    // Row keys, not items: whatever rowKey returns (here the String id).
+    var selected by remember { mutableStateOf<Set<Any>>(emptySet()) }
     DataTable(
         items = payments,
         rowKey = { it.id },
         enableSelection = true,
+        selectedKeys = selected,
         onSelectionChange = { selected = it },
         onRowClick = { /* navigate to details */ },
         caption = "Click a row to view details.",
@@ -376,9 +396,107 @@ fun SelectableDataTableExample() {
 
 </Tabs>
 
+## Pagination
+
+The default footer is the numbered `Pagination` control, centered on its own row below the table. Rows per page defaults to `10`.
+
+### Rows per page
+
+Pass `pageSizeOptions` and a "Rows per page" picker appears on the right of the summary row, above the pager. Use `initialPageSize` to choose the starting size in uncontrolled mode. The summary row is omitted when both `enableSelection` and `pageSizeOptions` are off.
+
+```kotlin
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.komoui.components.DataTable
+import com.komoui.components.DataTableColumn
+
+@Composable
+fun PageSizePickerExample() {
+    DataTable(
+        items = payments,
+        columns = listOf(
+            DataTableColumn("status", "Status", 140.dp, cell = { Text(it.status) }),
+            DataTableColumn("email", "Email", 240.dp, cell = { Text(it.email) }),
+        ),
+        rowKey = { it.id },
+        initialPageSize = 20,
+        pageSizeOptions = listOf(10, 20, 50),
+    )
+}
+```
+
+When the size changes, the page index moves so the first row of the current page stays visible.
+
+### Controlled page size and page index
+
+Pass `pageSize` to hold the size yourself, and `pageIndex` to hold the page. `pageSize` is controlled, so the table keeps showing that many rows until you update it in `onPageSizeChange`. A fixed `pageSize = 5` with no callback is a fixed size, and the picker has no effect. `initialPageIndex` sets the starting page (0-based) in uncontrolled mode.
+
+```kotlin
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import com.komoui.components.DataTable
+import com.komoui.components.DataTableColumn
+
+@Composable
+fun ControlledPaginationExample() {
+    var pageSize by remember { mutableStateOf(20) }
+    var pageIndex by remember { mutableStateOf(0) }
+    DataTable(
+        items = payments,
+        columns = listOf(
+            DataTableColumn("status", "Status", 140.dp, cell = { Text(it.status) }),
+            DataTableColumn("email", "Email", 240.dp, cell = { Text(it.email) }),
+        ),
+        rowKey = { it.id },
+        pageSize = pageSize,
+        onPageSizeChange = { pageSize = it },
+        pageIndex = pageIndex,
+        onPageIndexChange = { pageIndex = it },
+        pageSizeOptions = listOf(10, 20, 50),
+    )
+}
+```
+
+A controlled `pageIndex` that is out of range is shown clamped to the nearest page, and the clamped value is not reported through `onPageIndexChange`.
+
+### Reloading items
+
+In uncontrolled mode (no `pageIndex`), a reload keeps the page. If `items` empties and fills again, the table stays where it was instead of going back to the first page. If the new data has fewer pages, the table moves to the last page it has and stays there. `initialPageIndex` is held while rows are still loading, so the table shows its last available page until enough rows arrive, unless the user navigates or changes the page size.
+
 ## Custom pagination
 
-The `pagination` slot defaults to `DefaultPagination`: Previous / Next outline buttons aligned to the end. To replace it, pass your own `@Composable PaginationScope.() -> Unit`. `PaginationScope` exposes `page`, `pageCount`, `canPrev`, `canNext`, `prev()`, `next()`, and `goTo(page)` so you can render numbered pages, jump-to controls, or anything else.
+The `pagination` slot defaults to `DefaultPagination`: the numbered pager, centered. To move it, pass an alignment: `pagination = { DefaultPagination(Alignment.End) }`. To replace it, pass your own `@Composable PaginationScope.() -> Unit`. `PaginationScope` exposes `page`, `pageCount`, `pageSize`, `pageSizeOptions`, `canPrev`, `canNext`, `prev()`, `next()`, `goTo(page)` and `setPageSize(size)` so you can render numbered pages, jump-to controls, or anything else. The rows-per-page picker lives in the summary row, so `pageSizeOptions` still works with a custom slot.
+
+```kotlin
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.komoui.components.DataTable
+import com.komoui.components.DataTableColumn
+import com.komoui.components.DefaultPagination
+
+@Composable
+fun EndAlignedPaginationExample() {
+    DataTable(
+        items = payments,
+        columns = listOf(
+            DataTableColumn("status", "Status", 140.dp, cell = { Text(it.status) }),
+            DataTableColumn("email", "Email", 240.dp, cell = { Text(it.email) }),
+        ),
+        rowKey = { it.id },
+        pagination = { DefaultPagination(Alignment.End) },
+    )
+}
+```
+
+The example below replaces the pager with Prev / numbered / Next buttons.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -394,6 +512,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.komoui.components.Button
@@ -407,7 +526,7 @@ fun NumberedPaginationExample() {
     DataTable(
         items = payments,
         rowKey = { it.id },
-        pageSize = 5,
+        initialPageSize = 5,
         columns = listOf(
             DataTableColumn("status", "Status", 140.dp, cell = { Text(it.status) }),
             DataTableColumn("email",  "Email",  240.dp, cell = { Text(it.email) }),
@@ -419,7 +538,7 @@ fun NumberedPaginationExample() {
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
             ) {
                 Button(
-                    onClick = ::prev,
+                    onClick = { prev() },
                     variant = ButtonVariant.Outline,
                     size = ButtonSize.Sm,
                     enabled = canPrev,
@@ -434,7 +553,7 @@ fun NumberedPaginationExample() {
                 }
 
                 Button(
-                    onClick = ::next,
+                    onClick = { next() },
                     variant = ButtonVariant.Outline,
                     size = ButtonSize.Sm,
                     enabled = canNext,
@@ -448,6 +567,10 @@ fun NumberedPaginationExample() {
 </Tab>
 
 </Tabs>
+
+## Empty state
+
+When there are no rows to show, the table body renders a single "No results." row. The text comes from `komoStrings.noResults`, so you can change it through the theme strings. The footer still renders, with one page.
 
 ## API reference
 
@@ -487,23 +610,33 @@ Render `TableCaption` **outside** the `Table` container.
 
 ### `DataTable<T>`
 
-| Parameter               | Type                                                  | Default              | Description                                                                                                       |
-| ----------------------- | ----------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `items`                 | `List<T>`                                             | -                    | Full unsorted, unpaginated data set.                                                                              |
-| `columns`               | `List<DataTableColumn<T>>`                            | -                    | Column definitions.                                                                                               |
-| `rowKey`                | `(T) -> Any`                                          | -                    | Stable key for an item. Used for selection identity.                                                              |
-| `modifier`              | `Modifier`                                            | `Modifier`           | Modifier applied to the outer container.                                                                          |
-| `enableSelection`       | `Boolean`                                             | `false`              | When true a leading checkbox column is auto-prepended.                                                            |
-| `selectionColumnWidth`  | `Dp`                                                  | `48.dp`              | Width of the auto-injected selection column.                                                                      |
-| `pageSize`              | `Int`                                                 | `10`                 | Rows per page.                                                                                                    |
-| `initialSort`           | `SortState`                                           | `SortState()`        | Initial sort state.                                                                                               |
-| `onSortChange`          | `((SortState) -> Unit)?`                              | `null`               | Observer fired when sort changes.                                                                                 |
-| `onSelectionChange`     | `((Set<T>) -> Unit)?`                                 | `null`               | Observer fired when selection changes.                                                                            |
-| `onRowClick`            | `((T) -> Unit)?`                                      | `null`               | Optional row click handler.                                                                                       |
-| `caption`               | `String?`                                             | `null`               | Optional caption text rendered below the table.                                                                   |
-| `pagination`            | `@Composable PaginationScope.() -> Unit`              | `DefaultPagination`  | Slot rendered as a full-width row below the summary line.                                                         |
+| Parameter              | Type                                     | Default             | Description                                                                                                                                                         |
+| ---------------------- | ---------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`                | `List<T>`                                | -                   | Full unsorted, unpaginated data set.                                                                                                                                |
+| `columns`              | `List<DataTableColumn<T>>`               | -                   | Column definitions.                                                                                                                                                 |
+| `rowKey`               | `(T) -> Any`                             | -                   | Stable key for an item. Used for selection identity.                                                                                                                |
+| `modifier`             | `Modifier`                               | `Modifier`          | Modifier applied to the outer container.                                                                                                                            |
+| `enableSelection`      | `Boolean`                                | `false`             | When true a leading checkbox column is auto-prepended.                                                                                                              |
+| `selectionColumnWidth` | `Dp`                                     | `48.dp`             | Width of the auto-injected selection column.                                                                                                                        |
+| `pageSize`             | `Int?`                                   | `null`              | Controlled rows per page (coerced to at least 1). When non-null, you drive it through `onPageSizeChange`. `null` uses `initialPageSize`.                           |
+| `initialPageSize`      | `Int`                                    | `10`                | Rows per page in uncontrolled mode.                                                                                                                                 |
+| `pageSizeOptions`      | `List<Int>`                              | `emptyList()`       | Sizes offered by the "Rows per page" picker in the summary row. Empty hides the picker.                                                                             |
+| `pageIndex`            | `Int?`                                   | `null`              | Controlled current page (0-based). Out-of-range values are shown clamped, and the clamped value is not reported.                                                    |
+| `initialPageIndex`     | `Int`                                    | `0`                 | Page shown initially in uncontrolled mode (0-based). Held while there are too few rows for it.                                                                      |
+| `initialSort`          | `SortState`                              | `SortState()`       | Initial sort state in uncontrolled mode.                                                                                                                            |
+| `sort`                 | `SortState?`                             | `null`              | Controlled sort state. When non-null, you drive it through `onSortChange`.                                                                                          |
+| `selectedKeys`         | `Set<Any>?`                              | `null`              | Controlled selection as a set of `rowKey` values. When non-null, you drive it through `onSelectionChange`. Pass an empty set to clear it.                           |
+| `onSortChange`         | `((SortState) -> Unit)?`                 | `null`              | Called when the sort changes.                                                                                                                                       |
+| `onSelectionChange`    | `((Set<Any>) -> Unit)?`                  | `null`              | Called when the selection changes. Emits the selected `rowKey` values, not the items.                                                                               |
+| `onPageIndexChange`    | `((Int) -> Unit)?`                       | `null`              | Called when the user changes page, or when a page size change moves it.                                                                                             |
+| `onPageSizeChange`     | `((Int) -> Unit)?`                       | `null`              | Called when the user picks a new page size. The page index is adjusted so the first row of the current page stays visible, and `onPageIndexChange` fires if it moved. |
+| `onRowClick`           | `((T) -> Unit)?`                         | `null`              | Optional row click handler.                                                                                                                                         |
+| `caption`              | `String?`                                | `null`              | Optional caption text rendered below the table.                                                                                                                     |
+| `pagination`           | `@Composable PaginationScope.() -> Unit` | `DefaultPagination` | Slot rendered as a full-width row below the summary row. Defaults to the centered numbered pager.                                                                   |
 
-The summary row above the pagination slot reads `"N of M row(s) selected."` (when `enableSelection = true`) on the left and `"Page X of Y"` on the right.
+The footer has two parts. The summary row shows `"N of M row(s) selected."` on the left (when `enableSelection = true`) and the rows-per-page picker on the right (when `pageSizeOptions` is not empty). It is omitted when both are off. The `pagination` slot follows it.
+
+> New parameters sit between the old ones. Pass `DataTable` arguments by name, not by position.
 
 ### `DataTableColumn<T>`
 
@@ -530,17 +663,28 @@ data class SortState(
 
 ### `PaginationScope`
 
-The receiver for the `pagination` slot. Use it to render any pagination UI you like.
+The receiver for the `pagination` slot. Use it to render any pagination UI you like. Values always reflect the latest `DataTable` parameters, including controlled ones.
 
-| Member       | Type      | Description                                              |
-| ------------ | --------- | -------------------------------------------------------- |
-| `page`       | `Int`     | Current page index (0-based).                            |
-| `pageCount`  | `Int`     | Total number of pages. Always at least 1.                |
-| `canPrev`    | `Boolean` | `true` when `prev()` will advance backward.              |
-| `canNext`    | `Boolean` | `true` when `next()` will advance forward.               |
-| `prev()`     | `Unit`    | Go to the previous page if `canPrev`.                    |
-| `next()`     | `Unit`    | Go to the next page if `canNext`.                        |
-| `goTo(page)` | `Unit`    | Jump to an absolute 0-based page index (coerced in range). |
+| Member               | Type        | Description                                                                                                                                         |
+| -------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page`               | `Int`       | Current page index (0-based). Always within `0 until pageCount`.                                                                                    |
+| `pageCount`          | `Int`       | Total number of pages. Always at least 1.                                                                                                           |
+| `pageSize`           | `Int`       | Rows per page currently in effect (at least 1).                                                                                                     |
+| `pageSizeOptions`    | `List<Int>` | Page sizes offered to the user. Empty when you did not pass any.                                                                                    |
+| `canPrev`            | `Boolean`   | `true` when `prev()` will go backward.                                                                                                              |
+| `canNext`            | `Boolean`   | `true` when `next()` will go forward.                                                                                                               |
+| `prev()`             | `Unit`      | Go to the previous page if `canPrev`.                                                                                                               |
+| `next()`             | `Unit`      | Go to the next page if `canNext`.                                                                                                                   |
+| `goTo(page)`         | `Unit`      | Jump to an absolute 0-based page index (coerced in range).                                                                                          |
+| `setPageSize(size)`  | `Unit`      | Change rows per page (coerced to at least 1). The page index moves so the first row of the current page stays visible. With a controlled `pageSize`, it takes effect once you apply the new size. |
 
-The default slot (`DefaultPagination`) renders Previous / Next outline buttons aligned to the end of a full-width row.
+### `DefaultPagination`
 
+```kotlin
+@Composable
+fun PaginationScope.DefaultPagination(
+    alignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+)
+```
+
+The default `pagination` slot: the numbered `Pagination` on its own full-width row. `alignment` sets its horizontal position, for example `pagination = { DefaultPagination(Alignment.End) }`.

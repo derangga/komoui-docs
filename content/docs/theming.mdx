@@ -1,75 +1,132 @@
 ---
 title: Theming
 icon: Palette
-description: Using Modifier and color utilities for theming.
+description: Customize KomoUI colors, radius, typography, shadows, field colors, and strings through KomoTheme.
 ---
+
+Wrap your app in `KomoTheme`. It provides the colors, radius, typography, and strings that every KomoUI component reads, and it also sets up `MaterialTheme` underneath. Every parameter has a default, so `KomoTheme { ... }` alone gives you the stock look.
+
+## KomoTheme parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `isDarkTheme` | `Boolean` | `isSystemInDarkTheme()` | Picks the dark or light set of colors. Pass your own state to add a toggle. |
+| `komoLightColors` | `KomoStyles` | `LightStyles` | KomoUI colors and shadows used in light mode. |
+| `komoDarkColors` | `KomoStyles` | `DarkStyles` | KomoUI colors and shadows used in dark mode. |
+| `materialLightColors` | `ColorScheme` | `lightColorScheme()` | Material 3 colors in light mode, for any Material composable you mix in. |
+| `materialDarkColors` | `ColorScheme` | `darkColorScheme()` | Material 3 colors in dark mode. |
+| `komoRadius` | `KomoRadius` | `Radius` | Corner radius tokens. |
+| `komoTypography` | `KomoTypography` | `KomoTypography()` | KomoUI text tokens. |
+| `strings` | `KomoStrings` | `KomoStrings()` | Labels and accessibility descriptions. English by default. |
+| `typography` | `Typography?` | `null` | Material 3 typography. `null` uses a built-in default. |
+| `content` | `@Composable () -> Unit` | - | The content to theme. |
+
+### Reading the theme
+
+Read the active tokens inside any composable through extensions on `MaterialTheme`:
+
+| Accessor | Type | Import |
+|---|---|---|
+| `MaterialTheme.styles` | `KomoStyles` | `com.komoui.themes.styles` |
+| `MaterialTheme.radius` | `KomoRadius` | `com.komoui.themes.radius` |
+| `MaterialTheme.komoTypography` | `KomoTypography` | `com.komoui.themes.komoTypography` |
+| `MaterialTheme.komoStrings` | `KomoStrings` | `com.komoui.themes.komoStrings` |
+| `MaterialTheme.isDark` | `Boolean` | `com.komoui.themes.isDark` |
+
+Use `MaterialTheme.colorScheme` for Material components and `MaterialTheme.styles` for KomoUI styling.
+
+```kotlin
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.themes.komoTypography
+import com.komoui.themes.radius
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    Box(
+        modifier = Modifier
+            .background(MaterialTheme.styles.muted, RoundedCornerShape(MaterialTheme.radius.md))
+            .padding(12.dp),
+    ) {
+        Text(
+            text = "Themed text",
+            style = MaterialTheme.komoTypography.body,
+            color = MaterialTheme.styles.mutedForeground,
+        )
+    }
+}
+```
 
 ## Color
 
-KomoUI provides a KomoStyles class that manages the color scheme configuration.
-To customize the theme colors, simply override the KomoStyles class and assign it to your KomoTheme instance.
+`KomoStyles` is an interface with every color token plus eight shadow functions. Do not implement it from scratch. Delegate to the built-in `LightStyles` or `DarkStyles` and override only the tokens you change.
+
+Light and dark are separate objects, so pass both. If you only pass `komoLightColors`, dark mode silently keeps `DarkStyles`.
 
 <Steps>
 
 <Step>
 
-#### Create custom color class
+#### Create custom color objects
 
 ```kotlin
-object KomoLightStyles : KomoStyles {
-    override val background: Color = Color(0xFFF7F3F9)
-    override val foreground: Color = Color(0xFF374151)
-    override val card: Color = Color(0xFFFFFFFF)
-    override val cardForeground: Color = Color(0xFF374151)
-    override val popover: Color = Color(0xFFFFFFFF)
-    override val popoverForeground: Color = Color(0xFF374151)
-    override val primary: Color = Color(0xFFA78BFA)
-    override val primaryForeground: Color = Color(0xFFFFFFFF)
-    override val secondary: Color = Color(0xFFE9D8FD)
-    override val secondaryForeground: Color = Color(0xFF4B5563)
-    override val muted: Color = Color(0xFFF3E8FF)
-    override val mutedForeground: Color = Color(0xFF6B7280)
-    override val accent: Color = Color(0xFFF3E5F5)
-    override val accentForeground: Color = Color(0xFF374151)
-    override val destructive: Color = Color(0xFFFCA5A5)
-    override val destructiveForeground: Color = Color(0xFFFFFFFF)
-    override val border: Color = Color(0xFFE9D8FD)
-    override val input: Color = Color(0xFFE9D8FD)
-    override val ring: Color = Color(0xFFA78BFA)
-    override val chart1: Color = Color.Unspecified
-    override val chart2: Color = Color.Unspecified
-    override val chart3: Color = Color.Unspecified
-    override val chart4: Color = Color.Unspecified
-    override val chart5: Color = Color.Unspecified
-    override val sidebar: Color = Color(0xFFE9D8FD)
-    override val sidebarForeground: Color = Color(0xFF374151)
-    override val sidebarPrimary: Color = Color(0xFFA78BFA)
-    override val sidebarPrimaryForeground: Color = Color(0xFFFFFFFF)
-    override val sidebarAccent: Color = Color(0xFFF3E5F5)
-    override val sidebarAccentForeground: Color = Color(0xFF374151)
-    override val sidebarBorder: Color = Color(0xFFE9D8FD)
-    override val sidebarRing: Color = Color(0xFFA78BFA)
-    override val snackbar = Color(0xFFF7F3F9)
+import androidx.compose.ui.graphics.Color
+import com.komoui.themes.DarkStyles
+import com.komoui.themes.KomoStyles
+import com.komoui.themes.LightStyles
+
+object MyLight : KomoStyles by LightStyles {
+    override val background = Color(0xFFF7F3F9)
+    override val foreground = Color(0xFF374151)
+    override val primary = Color(0xFFA78BFA)
+    override val primaryForeground = Color(0xFFFFFFFF)
+    override val secondary = Color(0xFFE9D8FD)
+    override val secondaryForeground = Color(0xFF4B5563)
+    override val border = Color(0xFFE9D8FD)
+    override val input = Color(0xFFE9D8FD)
+    override val ring = Color(0xFFA78BFA)
+}
+
+object MyDark : KomoStyles by DarkStyles {
+    override val background = Color(0xFF1E1B2E)
+    override val foreground = Color(0xFFE5E7EB)
+    override val primary = Color(0xFFC4B5FD)
+    override val primaryForeground = Color(0xFF1E1B2E)
+    override val secondary = Color(0xFF3B3355)
+    override val secondaryForeground = Color(0xFFE5E7EB)
+    override val border = Color(0xFF3B3355)
+    override val input = Color(0xFF3B3355)
+    override val ring = Color(0xFFC4B5FD)
 }
 ```
+
+Each background token has a matching `Foreground` token, such as `primary` and `primaryForeground`. Change them as a pair so text stays readable.
 
 </Step>
 
 <Step>
 
-#### Use the custom color scheme
+#### Pass both to KomoTheme
 
 ```kotlin
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            KomoTheme(
-                komoLightColors = KomoLightStyles,
-            ) {
-                // rest of your screen navigation or components
-            }
-        }
+import androidx.compose.runtime.Composable
+import com.komoui.themes.KomoTheme
+
+@Composable
+fun App() {
+    KomoTheme(
+        komoLightColors = MyLight,
+        komoDarkColors = MyDark,
+    ) {
+        // rest of your screen navigation or components
     }
 }
 ```
@@ -78,25 +135,83 @@ class MainActivity : ComponentActivity() {
 
 </Steps>
 
+### Color tokens
+
+| Token | Used for |
+|---|---|
+| `background`, `foreground` | Page background and default text. |
+| `card`, `cardForeground` | Card surfaces. |
+| `popover`, `popoverForeground` | Popovers, dropdowns, and dialogs. |
+| `primary`, `primaryForeground` | Primary buttons and selected states. |
+| `secondary`, `secondaryForeground` | Secondary buttons and surfaces. |
+| `muted`, `mutedForeground` | Subtle backgrounds and helper text. |
+| `accent`, `accentForeground` | Hover and highlighted rows. |
+| `destructive`, `destructiveForeground` | Errors and destructive actions. |
+| `border`, `input`, `ring` | Borders, input outlines, and the keyboard focus ring. |
+| `chart1` to `chart5` | Default chart series colors. |
+| `sidebar`, `sidebarForeground`, `sidebarPrimary`, `sidebarPrimaryForeground`, `sidebarAccent`, `sidebarAccentForeground`, `sidebarBorder`, `sidebarRing` | Sidebar surfaces. |
+| `snackbar` | Toast surface. |
+
+### Dark mode
+
+`isDarkTheme` follows the system by default. Pass your own state to add a toggle. `komoDarkColors` and `materialDarkColors` apply while it is `true`.
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.komoui.components.Switch
+import com.komoui.themes.KomoTheme
+
+@Composable
+fun App() {
+    var dark by remember { mutableStateOf(false) }
+    KomoTheme(isDarkTheme = dark) {
+        Switch(checked = dark, onCheckedChange = { dark = it })
+    }
+}
+```
+
+Inside the theme, `MaterialTheme.isDark` tells a composable which mode is active.
+
 ## Radius
 
-KomoUI provides the KomoRadius class to define corner radius configurations used across components.
-To adjust the radius values, override the KomoRadius class and assign it to your KomoTheme.
+`KomoRadius` is an interface of corner radius tokens. Components read them through `MaterialTheme.radius`.
+
+| Token | Default | Description |
+|---|---|---|
+| `radius` | `8.dp` | Base value the others derive from in the built-in `Radius`. |
+| `sm` | `4.dp` | Small corners. |
+| `md` | `6.dp` | Medium corners. |
+| `lg` | `8.dp` | Default for cards and most surfaces. |
+| `xl` | `12.dp` | Large corners. |
+| `xxl` | `16.dp` | Extra large corners. |
+| `xl3` | `20.dp` | Largest corners. |
+| `full` | `999.dp` | Pills and circles. |
+
+The built-in object is named `Radius`, so give yours a different name. Implement every token. Delegating to `Radius` and overriding only `radius` leaves the other sizes unchanged.
 
 <Steps>
 
 <Step>
 
-#### Create custom radius class
+#### Create custom radius object
 
 ```kotlin
-object Radius : KomoRadius {
-    override val radius: Dp = 4.dp
-    override val sm: Dp = max(0.dp, radius - 4.dp)
-    override val md: Dp = max(0.dp, radius - 2.dp)
-    override val lg: Dp = radius
-    override val xl: Dp = max(0.dp, radius + 4.dp)
-    override val full: Dp = 999.dp
+import androidx.compose.ui.unit.dp
+import com.komoui.themes.KomoRadius
+
+object BrandRadius : KomoRadius {
+    override val radius = 4.dp
+    override val sm = 2.dp
+    override val md = 3.dp
+    override val lg = 4.dp
+    override val xl = 8.dp
+    override val xxl = 12.dp
+    override val xl3 = 16.dp
+    override val full = 999.dp
 }
 ```
 
@@ -107,16 +222,13 @@ object Radius : KomoRadius {
 #### Use the custom radius
 
 ```kotlin
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            KomoTheme(
-                komoRadius = Radius,
-            ) {
-                // rest of your screen navigation or components
-            }
-        }
+import androidx.compose.runtime.Composable
+import com.komoui.themes.KomoTheme
+
+@Composable
+fun App() {
+    KomoTheme(komoRadius = BrandRadius) {
+        // rest of your screen navigation or components
     }
 }
 ```
@@ -125,13 +237,150 @@ class MainActivity : ComponentActivity() {
 
 </Steps>
 
+## Typography
+
+`KomoTypography` is a data class of text tokens that follow shadcn's text scale. Components read them through `MaterialTheme.komoTypography`, so changing a token changes every component that uses it. Use `.copy` to change only some tokens.
+
+| Token | Default | Used for |
+|---|---|---|
+| `titleLarge` | 18 sp SemiBold | Section and dialog headings. |
+| `title` | 16 sp SemiBold | Card and header titles. |
+| `titleMedium` | 16 sp Medium | Calendar and accordion headers, navigation labels. |
+| `titleEmphasis` | 16 sp Bold | Emphasized titles, such as Sonner. |
+| `body` | 14 sp Normal | Body text and form fields. |
+| `bodyMedium` | 14 sp Medium | Menu items, tabs, and buttons. |
+| `label` | 12 sp Normal | Captions, footers, and helper text. |
+| `labelMedium` | 12 sp Medium | Badges and small emphasized labels. |
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.komoui.themes.KomoTheme
+import com.komoui.themes.KomoTypography
+
+@Composable
+fun App() {
+    KomoTheme(
+        komoTypography = KomoTypography().copy(
+            body = TextStyle(fontFamily = FontFamily.Serif, fontSize = 15.sp, fontWeight = FontWeight.Normal),
+            title = TextStyle(fontFamily = FontFamily.Serif, fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+        ),
+    ) {
+        // rest of your screen navigation or components
+    }
+}
+```
+
+The separate `typography` parameter sets the Material 3 `Typography` for Material composables. It does not affect KomoUI components.
+
+## Shadows
+
+A shadow is a `List<BoxShadow>`. `BoxShadow` is a final data class.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `offsetX` | `Dp` | `0.dp` | Horizontal offset. |
+| `offsetY` | `Dp` | `0.dp` | Vertical offset. |
+| `blurRadius` | `Dp` | `0.dp` | Blur size. `0.dp` draws a hard edge. |
+| `spread` | `Dp` | `0.dp` | Grows or shrinks the shadow. |
+| `color` | `Color` | `Color.Gray` | Shadow color. |
+
+`KomoStyles` has eight preset functions, all `@Composable`, that follow the Tailwind scale. Read them from `MaterialTheme.styles`:
+
+`shadow2xs()`, `shadowXs()`, `shadowSm()`, `shadow()`, `shadowMd()`, `shadowLg()`, `shadowXl()`, `shadow2xl()`
+
+Draw a shadow behind your own composable with `Modifier.drawShadows(radius, shadows)`. For a single `BoxShadow` use `Modifier.drawShadow(radius, shadow)`. Pass the same corner radius as the shape you clip to.
+
+```kotlin
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.komoui.themes.drawShadows
+import com.komoui.themes.radius
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    val radius = MaterialTheme.radius.lg
+    Box(
+        modifier = Modifier
+            .padding(16.dp)
+            .drawShadows(radius, MaterialTheme.styles.shadowMd())
+            .clip(RoundedCornerShape(radius))
+            .background(MaterialTheme.styles.card)
+            .padding(16.dp),
+    ) {
+        Text("Elevated box")
+    }
+}
+```
+
+`KomoTheme` has no shadow parameter. To change the shadow scale, add the overrides to the same `KomoStyles` object that holds your colors. This is `MyLight` from the Color section with `shadowMd()` added:
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.komoui.themes.BoxShadow
+import com.komoui.themes.KomoStyles
+import com.komoui.themes.LightStyles
+
+object MyLight : KomoStyles by LightStyles {
+    // color overrides from above
+
+    @Composable
+    override fun shadowMd(): List<BoxShadow> = listOf(
+        BoxShadow(offsetY = 4.dp, blurRadius = 12.dp, spread = (-2).dp, color = Color(0x33000000)),
+    )
+}
+```
+
+Components pick the change up, for example `Card` uses `shadow()` by default.
+
+## Field colors
+
+Select, Combobox, and DatePicker draw the same bordered box, so they share one color set, `FieldColors`. Get it from `KomoFieldDefaults.colors()`, or change a few fields with `KomoFieldDefaults.colors { copy(...) }`.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `text` | `Color` | `styles.foreground` | Selected or entered value. |
+| `placeholder` | `Color` | `styles.mutedForeground` | Placeholder text. |
+| `border` | `Color` | `styles.border` | Border at rest. |
+| `focusedBorder` | `Color` | `styles.ring` | Border while focused or open. |
+| `errorBorder` | `Color` | `styles.destructive` | Border when `isError` is true. |
+| `supportingText` | `Color` | `styles.mutedForeground` | Supporting text. |
+| `errorSupportingText` | `Color` | `styles.destructive` | Supporting text in error. |
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import com.komoui.components.Select
+import com.komoui.themes.KomoFieldDefaults
+
+@Composable
+fun Example() {
+    val colors = KomoFieldDefaults.colors { copy(focusedBorder = Color(0xFF2563EB)) }
+    // Pass it as `colors` to Select and Combobox, or as `fieldColors` to DatePicker.
+}
+```
+
+`KomoFieldDefaults.Height` is the shared 48 dp field height.
+
 ## Localization
 
-KomoUI ships built-in labels and accessibility descriptions in English: dialog close
-labels, sidebar toggle, "No results" text, search placeholders, and the calendar's month and
-weekday names. Override any of them with the `KomoStrings` class and pass it to `KomoTheme`'s
-`strings` parameter. Unspecified fields keep their English defaults, so you only override what
-you translate.
+KomoUI ships its built-in labels and accessibility descriptions in English: dialog close labels, sidebar toggle, "No results" text, pagination labels, search placeholders, and the calendar's month and weekday names. Override any of them with `KomoStrings` and pass it to the `strings` parameter of `KomoTheme`. Fields you leave out keep their English defaults, so you only override what you translate.
+
+> `KomoStrings` gained `currentPage`, `more`, and `rowsPerPage` in 0.5.0, and `currentPage` and `more` sit in the middle of the list. Always construct `KomoStrings` with named arguments. Positional arguments can still compile but put later strings in the wrong fields.
 
 <Steps>
 
@@ -140,24 +389,35 @@ you translate.
 #### Provide custom strings
 
 ```kotlin
-val EnglishStrings = KomoStrings(
-    closeDialog = "Close dialog",
-    close = "Close",
-    toggleSidebar = "Toggle Sidebar",
-    noResults = "No result.",
-    searchPlaceholder = "Search...",
-    rowsSelected = { selected, total -> "$selected from $total selected rows." },
+import com.komoui.themes.KomoStrings
+
+val FrenchStrings = KomoStrings(
+    closeDialog = "Fermer la boîte de dialogue",
+    close = "Fermer",
+    toggleSidebar = "Afficher ou masquer la barre latérale",
+    previous = "Précédent",
+    next = "Suivant",
+    currentPage = "Page actuelle",
+    more = "Plus",
+    noResults = "Aucun résultat.",
+    searchPlaceholder = "Rechercher...",
+    rowsPerPage = "Lignes par page",
+    rowsSelected = { selected, total -> "$selected sur $total ligne(s) sélectionnée(s)." },
     monthNamesFull = listOf(
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December",
+        "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+        "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
     ),
-    weekdayNamesShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+    monthNamesShort = listOf(
+        "Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin",
+        "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc.",
+    ),
+    weekdayNamesShort = listOf("Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"),
 )
 ```
 
-Month lists are indexed by `ordinal`: months `JANUARY(0)..DECEMBER(11)`, weekdays
-`MONDAY(0)..SUNDAY(6)`. The `rowsSelected` and `pageIndicator` fields are lambdas so counts
-can be interpolated per locale.
+Month lists are indexed by `ordinal`: months `JANUARY(0)..DECEMBER(11)`, weekdays `MONDAY(0)..SUNDAY(6)`. The `rowsSelected` and `pageIndicator` fields are lambdas so counts can be interpolated per locale.
+
+`pageIndicator` is no longer shown as visible text in `DataTable`. The default pagination reads it to screen readers as the state of the current page.
 
 </Step>
 
@@ -166,16 +426,13 @@ can be interpolated per locale.
 #### Use the custom strings
 
 ```kotlin
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            KomoTheme(
-                strings = EnglishStrings,
-            ) {
-                // rest of your screen navigation or components
-            }
-        }
+import androidx.compose.runtime.Composable
+import com.komoui.themes.KomoTheme
+
+@Composable
+fun App() {
+    KomoTheme(strings = FrenchStrings) {
+        // rest of your screen navigation or components
     }
 }
 ```
@@ -184,3 +441,25 @@ class MainActivity : ComponentActivity() {
 
 </Steps>
 
+### KomoStrings fields
+
+| Field | Default | Used by |
+|---|---|---|
+| `closeDialog` | `"Close dialog"` | Dialog close button description. |
+| `close` | `"Close"` | Close button description in Drawer, Sheet, and Sonner. |
+| `toggleSidebar` | `"Toggle Sidebar"` | Sidebar trigger. |
+| `expanded` | `"Expanded"` | Sidebar state for screen readers. |
+| `collapsed` | `"Collapsed"` | Sidebar state for screen readers. |
+| `previous` | `"Previous"` | Pagination previous button description. |
+| `next` | `"Next"` | Pagination next button description. |
+| `currentPage` | `"Current page"` | Breadcrumb current page, screen readers. |
+| `more` | `"More"` | Breadcrumb ellipsis description. |
+| `noResults` | `"No results."` | Empty `DataTable`. |
+| `noResultsFound` | `"No results found."` | Empty search results. |
+| `searchPlaceholder` | `"Search options..."` | Combobox search field. |
+| `rowsSelected` | `"$selected of $total row(s) selected."` | `DataTable` selection summary. |
+| `pageIndicator` | `"Page $page of $pageCount"` | Pagination current page, screen readers only. |
+| `monthNamesFull` | January to December | Calendar month picker. |
+| `monthNamesShort` | Jan to Dec | Calendar header. |
+| `weekdayNamesShort` | Mon to Sun | Calendar header. |
+| `rowsPerPage` | `"Rows per page"` | `DataTable` page size picker. |

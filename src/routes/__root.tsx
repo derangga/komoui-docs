@@ -23,7 +23,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "KomoUI is a Kotlin Multiplatform UI library for Jetpack Compose, providing beautifully designed components that you can copy and paste into your apps.",
+          "KomoUI is a Compose Multiplatform UI library for Android, iOS, desktop and web, providing beautifully designed components you add with one Gradle dependency.",
       },
       {
         property: "og:type",
@@ -36,7 +36,7 @@ export const Route = createRootRoute({
       {
         property: "og:description",
         content:
-          "KomoUI is a Kotlin Multiplatform UI library for Jetpack Compose, providing beautifully designed components that you can copy and paste into your apps.",
+          "KomoUI is a Compose Multiplatform UI library for Android, iOS, desktop and web, providing beautifully designed components you add with one Gradle dependency.",
       },
       {
         property: "og:image",
@@ -68,7 +68,7 @@ export const Route = createRootRoute({
       {
         name: "twitter:description",
         content:
-          "KomoUI is a Kotlin Multiplatform UI library for Jetpack Compose, providing beautifully designed components that you can copy and paste into your apps.",
+          "KomoUI is a Compose Multiplatform UI library for Android, iOS, desktop and web, providing beautifully designed components you add with one Gradle dependency.",
       },
       {
         name: "twitter:image",

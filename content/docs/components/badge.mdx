@@ -3,7 +3,7 @@ title: Badge
 description: A small label component with four theme variants, an optional dot mode, and support for custom background color and corner radius.
 ---
 
-`Badge` renders a small pill-shaped label with 11sp semibold text. When `content` is omitted, it renders as a minimal 6 dp filled dot, useful as a notification indicator. The `roundedSize` parameter controls corner radius, and `backgroundColor` overrides the variant's default fill color.
+`Badge` renders a small pill-shaped label with 12sp medium text (`komoTypography.labelMedium`). When `content` is omitted, it renders as a minimal 6 dp filled dot, useful as a notification indicator. The `roundedSize` parameter controls corner radius. `backgroundColor` and `contentColor` override the variant's default fill and text colors.
 
 ## Basic usage
 
@@ -122,6 +122,8 @@ fun Example() {
 
 Omit `content` to render a 6 dp dot. Pair it with Material3's `BadgedBox` to overlay it on another component.
 
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
+
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
@@ -164,7 +166,7 @@ fun Example() {
 
 ## Custom background and shape
 
-Override the fill color with `backgroundColor` and adjust corner rounding with `roundedSize`. Both work independently of the `variant`.
+Override the fill color with `backgroundColor`, the text color with `contentColor`, and adjust corner rounding with `roundedSize`. They work independently of the `variant`. When you set a custom `backgroundColor`, also set `contentColor` so the text stays readable, because the text color otherwise comes from the variant. `contentColor` colors text only. An `Icon` still needs its own `tint`.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -191,6 +193,7 @@ import com.komoui.components.Badge
 fun Example() {
     Badge(
         backgroundColor = Color(0xFF16A34A),
+        contentColor = Color.White,
         roundedSize = 8.dp,
     ) {
         Row(
@@ -215,9 +218,10 @@ fun Example() {
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `modifier` | `Modifier` | `Modifier` | Applied to the badge container. |
-| `variant` | `BadgeVariant` | `BadgeVariant.Default` | Determines background, text, and border colors when `backgroundColor` is not set. |
+| `variant` | `BadgeVariant` | `BadgeVariant.Default` | Determines the default background, text and border colors. |
 | `backgroundColor` | `Color?` | `null` | Explicit fill color. Overrides the variant's default background when non-null. |
-| `roundedSize` | `Dp` | `MaterialTheme.radius.full` | Corner radius of the badge shape. |
+| `contentColor` | `Color?` | `null` | Explicit text color. Overrides the variant's default text color when non-null. Set it together with a custom `backgroundColor`. |
+| `roundedSize` | `Dp` | `MaterialTheme.radius.full` | Corner radius of the badge shape. Applies only when `content` is set; the dot is always a circle. |
 | `contentDescription` | `String?` | `null` | Accessibility label for screen readers. Set this for notification counts or the content-less dot badge, which otherwise carry no meaning to TalkBack/VoiceOver. |
 | `content` | `(@Composable () -> Unit)?` | `null` | Badge label. When `null`, renders as a 6 dp filled dot with no padding. |
 
@@ -228,5 +232,5 @@ fun Example() {
 | `Default` | Primary background with primary-foreground text. |
 | `Secondary` | Secondary background with secondary-foreground text. |
 | `Destructive` | Destructive background with destructive-foreground text. |
-| `Outline` | Transparent background with a 1 dp border and foreground text. |
+| `Outline` | Theme `background` fill with a 1 dp `input` border and `foreground` text. |
 

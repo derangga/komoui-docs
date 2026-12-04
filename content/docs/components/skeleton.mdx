@@ -1,6 +1,6 @@
 ---
 title: Skeleton
-description: A skeleton placeholder for Jetpack Compose that shows a loading state while content is being fetched.
+description: A skeleton placeholder for Compose Multiplatform that shows a loading state while content is being fetched.
 ---
 
 ## Basic Usage
@@ -75,7 +75,7 @@ fun Example() {
 | Parameter                | Type                  | Default                                    | Description                                                                                        |
 | ------------------------ | --------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | `modifier`               | `Modifier`            | `Modifier`                                 | Controls size, padding, and position of the skeleton. Set `width` and `height` here.               |
-| `shape`                  | `RoundedCornerShape`  | `RoundedCornerShape(MaterialTheme.radius.md)` | Shape of the skeleton. Pass `CircleShape` for avatar placeholders.                              |
+| `shape`                  | `Shape`               | `RoundedCornerShape(MaterialTheme.radius.md)` | Shape of the skeleton. Pass `CircleShape` for avatar placeholders.                              |
 | `baseColor`              | `Color`               | `MaterialTheme.styles.muted`               | The base background color of the shimmer track.                                                    |
 | `shimmerColor`           | `Color`               | `MaterialTheme.styles.muted.copy(alpha = 0.5f)` | The highlight color that sweeps across the skeleton.                                          |
 | `animationDurationMillis`| `Int`                 | `1500`                                     | Duration of one full shimmer sweep in milliseconds.                                                |

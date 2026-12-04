@@ -1,6 +1,6 @@
 ---
 title: Select
-description: A select component for Jetpack Compose that lets users pick one option from a list, opened by a trigger button.
+description: A select component for Compose Multiplatform that lets users pick one option from a list, opened by a trigger button.
 ---
 
 ## Basic Usage
@@ -81,6 +81,9 @@ fun Example() {
 | `modifier`         | `Modifier`               | `Modifier`           | Modifier applied to the outer `Column` container. Use `Modifier.width(...)` to size the trigger. |
 | `enabled`          | `Boolean`                | `true`               | When false, the component is non-interactive and rendered at 50% opacity.                       |
 | `placeholder`      | `String`                 | `"Select option..."` | Text shown in the trigger when `selectedOption` is `null`.                                      |
+| `isError`          | `Boolean`                | `false`              | When true, the trigger border uses `colors.errorBorder`, and `supportingText` uses `colors.errorSupportingText`. |
+| `supportingText`   | `String?`                | `null`               | Text shown below the trigger.                                                                   |
+| `colors`           | `FieldColors`            | `KomoFieldDefaults.colors()` | Colors of the trigger. See [`FieldColors`](#fieldcolors).                              |
 
 ### `Select` (String overload)
 
@@ -94,6 +97,23 @@ Convenience overload for `List<String>`, identical to the generic overload but w
 | `modifier`         | `Modifier`               | `Modifier`           | Modifier applied to the outer container.            |
 | `enabled`          | `Boolean`                | `true`               | When false, the component is non-interactive.       |
 | `placeholder`      | `String`                 | `"Select option..."` | Placeholder text shown when no option is selected.  |
+| `isError`          | `Boolean`                | `false`              | When true, the trigger border uses `colors.errorBorder`. |
+| `supportingText`   | `String?`                | `null`               | Text shown below the trigger.                       |
+| `colors`           | `FieldColors`            | `KomoFieldDefaults.colors()` | Colors of the trigger. See [`FieldColors`](#fieldcolors). |
+
+### `FieldColors`
+
+`FieldColors` is shared by `Select`, `ComboBox` and `DatePicker`. Use `KomoFieldDefaults.colors { copy(...) }` to override single tokens. The dropdown keeps the popover colors from the theme.
+
+| Field                 | Type    | Description                                                              |
+| --------------------- | ------- | ------------------------------------------------------------------------ |
+| `text`                | `Color` | Color of the selected value.                                             |
+| `placeholder`         | `Color` | Color of the placeholder.                                                |
+| `border`              | `Color` | Border color at rest.                                                    |
+| `focusedBorder`       | `Color` | Border color on keyboard focus, while pressed, and while the dropdown is open. |
+| `errorBorder`         | `Color` | Border color when `isError = true`. It wins over every other state.      |
+| `supportingText`      | `Color` | Color of `supportingText`.                                               |
+| `errorSupportingText` | `Color` | Color of `supportingText` when `isError = true`.                         |
 
 ### Behaviour notes
 
@@ -102,5 +122,6 @@ Convenience overload for `List<String>`, identical to the generic overload but w
 - The dropdown list is scrollable with a maximum height of 200 dp (`LazyColumn` + `heightIn(max = 200.dp)`).
 - The selected item receives an accent background and a trailing checkmark icon.
 - The trigger arrow icon rotates 180° when the dropdown opens (200 ms tween).
-- The border color animates between `styles.border` and `styles.ring` on focus, press, or when the dropdown is open.
+- The border color animates (150 ms) between `colors.border` and `colors.focusedBorder` on keyboard focus, while pressed, and while the dropdown is open. Tapping or clicking the trigger does not leave it focus-bordered.
+- When `isError` is true, the border is `colors.errorBorder` in every state.
 

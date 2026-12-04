@@ -1,9 +1,9 @@
 ---
 title: Tabs
-description: Tabs for Jetpack Compose, layered sections of content shown one panel at a time.
+description: Tabs for Compose Multiplatform, layered sections of content shown one panel at a time.
 ---
 
-`Tabs` combines `TabsList` and a content callback in one composable. Pass a `List<String>` for labels and a `content` lambda that receives the selected tab index. The active tab animates its background and text color over 200 ms.
+`Tabs` combines `TabsList` and a content callback in one composable. Pass a `List<String>` for labels and a `content` lambda that receives the selected tab index. The selected indicator slides between the triggers and the content slides in from the side of the change, both over 200 ms. The slide direction follows the layout direction, so it is reversed in right-to-left layouts.
 
 ## Usage
 
@@ -25,6 +25,9 @@ import com.komoui.components.TabsContent
 fun Example() {
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Account", "Password", "Settings")
+    // Hoisted above Tabs: state remembered inside `content` is lost when the tab changes.
+    var nameTxt by remember { mutableStateOf("John Doe") }
+    var userNameTxt by remember { mutableStateOf("johndoe") }
 
     Column(
         modifier = Modifier
@@ -39,7 +42,12 @@ fun Example() {
         ) { tabIndex ->
             TabsContent {
                 when (tabIndex) {
-                    0 -> AccountTab()
+                    0 -> AccountTab(
+                        name = nameTxt,
+                        onNameChange = { nameTxt = it },
+                        userName = userNameTxt,
+                        onUserNameChange = { userNameTxt = it },
+                    )
                     1 -> PasswordTab()
                     2 -> SettingsTab()
                 }
@@ -49,14 +57,17 @@ fun Example() {
 }
 
 @Composable
-fun AccountTab() {
+fun AccountTab(
+    name: String,
+    onNameChange: (String) -> Unit,
+    userName: String,
+    onUserNameChange: (String) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)
     ) {
-        var nameTxt by remember { mutableStateOf("John Doe") }
-        var userNameTxt by remember { mutableStateOf("johndoe") }
         Text(
             text = "Account",
             fontSize = 18.sp,
@@ -71,16 +82,16 @@ fun AccountTab() {
         Spacer(modifier = Modifier.height(16.dp))
         Text(text = "Name", fontWeight = FontWeight.SemiBold)
         Input(
-            value = nameTxt,
-            onValueChange = { nameTxt = it },
+            value = name,
+            onValueChange = onNameChange,
             placeholder = "Enter your name",
             singleLine = true
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(text = "Username", fontWeight = FontWeight.SemiBold)
         Input(
-            value = userNameTxt,
-            onValueChange = { userNameTxt = it },
+            value = userName,
+            onValueChange = onUserNameChange,
             placeholder = "Enter your username",
             singleLine = true
         )
@@ -127,6 +138,37 @@ fun SettingsTab() {
 </Tab>
 
 </Tabs>
+
+## Writing the content lambda
+
+Changing tabs slides the old content out while the new content slides in, so both tabs are on screen at the same time. This sets three rules for `content`:
+
+- Render from the `tabIndex` argument, not from your own selected-tab state. Each of the two tabs on screen has its own index.
+- State you `remember` inside `content` is not kept across tab changes. Hoist it above `Tabs`, as `nameTxt` and `userNameTxt` are in the example above.
+- Several top-level composables in `content` draw on top of each other. Wrap them in a `Column`.
+
+```kotlin
+import com.komoui.components.Tabs
+
+@Composable
+fun Example() {
+    var selected by remember { mutableIntStateOf(0) }
+    val tabs = listOf("Account", "Password", "Settings")
+
+    Tabs(
+        selectedTabIndex = selected,
+        onTabSelected = { selected = it },
+        tabs = tabs,
+    ) { tabIndex ->
+        Column {
+            Text("Title for ${tabs[tabIndex]}")
+            Text("Body for ${tabs[tabIndex]}")
+        }
+    }
+}
+```
+
+> `Tabs` and `TabsList` do not support intrinsic measurement. Do not place them in a parent sized with `IntrinsicSize`.
 
 ## Standalone TabsList
 
@@ -194,11 +236,11 @@ fun Example() {
 | `onTabSelected` | `(Int) -> Unit` | - | Called when the user taps a tab, with the new index. |
 | `tabs` | `List<String>` | - | Ordered list of tab labels rendered in `TabsList`. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the outer `Column` that wraps the list and content. |
-| `content` | `@Composable (tabIndex: Int) -> Unit` | - | Content lambda. Receives the selected tab index on each recomposition. Wrap with `TabsContent` for standard top padding. |
+| `content` | `@Composable (tabIndex: Int) -> Unit` | - | Content lambda. Render from `tabIndex`, not from your own selected-tab state: the outgoing and incoming tabs are composed together during the slide, each with its own index. `remember` inside it is reset on tab change, so hoist state above `Tabs`. Wrap several children in a `Column`. Wrap with `TabsContent` for standard top padding. |
 
 ### TabsList
 
-The tab bar without the content area. Use when you need finer control over layout.
+The tab bar without the content area, with a selected indicator that slides between the equal-width triggers. Use when you need finer control over layout.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -209,7 +251,7 @@ The tab bar without the content area. Use when you need finer control over layou
 
 ### TabsTrigger
 
-An individual animated tab button. Use directly for non-uniform widths or fully custom tab bars.
+An individual animated tab button. On its own it draws its own selected background, with no sliding indicator. Use directly for non-uniform widths or fully custom tab bars.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|

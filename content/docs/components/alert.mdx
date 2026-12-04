@@ -1,9 +1,9 @@
 ---
 title: Alert
-description: Displays a short, important message with an optional icon, supporting default and destructive visual variants with full color customization.
+description: Displays a short, important message in Compose Multiplatform, with an optional icon, default and destructive variants, and full color customization.
 ---
 
-`Alert` renders a full-width callout banner with a rounded border. It accepts an optional leading `icon` slot, a `title`, and a `description`. The `Default` variant uses theme foreground colors; the `Destructive` variant automatically switches title and description to the theme's destructive color regardless of the `colors` override.
+`Alert` renders a full-width callout banner with a rounded border. It accepts an optional leading `icon` slot, a `title`, and a `description`. The `Default` variant uses theme foreground colors. The `Destructive` variant uses the theme's destructive color for the border, title and description. Both variants resolve their colors through `AlertDefaults.colors(variant)`, and a `colors` value you pass always wins.
 
 ## Basic usage
 
@@ -35,7 +35,7 @@ fun Example() {
 
 ## Destructive variant
 
-Use `AlertVariant.Destructive` to signal an error or a dangerous action. Title and description text automatically use the theme's destructive color.
+Use `AlertVariant.Destructive` to signal an error or a dangerous action. The border, title and description use the theme's destructive color.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -67,7 +67,9 @@ fun Example() {
 
 ## With icon
 
-Pass any composable to `icon` to prepend a leading indicator. The icon inherits the resolved title color via `ProvideTextStyle`.
+Pass any composable to `icon` to prepend a leading indicator. The title color is applied to text styles only, so an `Icon` is not tinted by it. Set `tint` on the `Icon` if you want it to match.
+
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
 
 <Tabs items={["Preview","Code"]}>
 
@@ -101,7 +103,7 @@ fun Example() {
 
 ## Custom colors
 
-Override any color token by calling `AlertDefaults.colors().copy(...)`. Use this for branded or contextual callouts beyond the two built-in variants.
+Override any color token by calling `AlertDefaults.colors().copy(...)`. Use this for branded or contextual callouts beyond the two built-in variants. Pass a variant, for example `AlertDefaults.colors(AlertVariant.Destructive).copy(...)`, to start from its colors instead.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -125,7 +127,7 @@ import com.komoui.components.AlertDefaults
 @Composable
 fun Example() {
     Alert(
-        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = Color.White) },
         title = { Text("Information") },
         description = { Text("This is helpful information you need to know.") },
         colors = AlertDefaults.colors().copy(
@@ -142,7 +144,7 @@ fun Example() {
 
 </Tabs>
 
-> Color overrides passed via `colors` are ignored for `AlertVariant.Destructive`, since that variant always applies the theme's destructive color to `titleColor` and `descriptionColor`.
+> A `colors` value replaces the variant defaults, including for `AlertVariant.Destructive`. Because `colors` is a separate parameter, passing `AlertDefaults.colors().copy(...)` with `variant = Destructive` uses the Default colors as its base. Build the base with `AlertDefaults.colors(AlertVariant.Destructive)` to keep the red palette.
 
 ## API reference
 
@@ -151,8 +153,8 @@ fun Example() {
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `modifier` | `Modifier` | `Modifier` | Applied to the root `Row` container. |
-| `variant` | `AlertVariant` | `AlertVariant.Default` | Visual style controlling text colors. |
-| `colors` | `AlertStyle` | `AlertDefaults.colors()` | Color tokens for the alert surface and text. Ignored for title/description colors when `variant` is `Destructive`. |
+| `variant` | `AlertVariant` | `AlertVariant.Default` | Visual style. Selects the default `colors`. |
+| `colors` | `AlertStyle` | `AlertDefaults.colors(variant)` | Color tokens for the alert surface, border and text. A value you pass overrides the variant defaults. |
 | `icon` | `(@Composable () -> Unit)?` | `null` | Optional leading icon composable. |
 | `title` | `@Composable () -> Unit` | - | Header content rendered in semibold text. |
 | `description` | `@Composable () -> Unit` | - | Body content rendered in smaller muted text. |
@@ -161,8 +163,8 @@ fun Example() {
 
 | Value | Description |
 |---|---|
-| `Default` | Uses theme foreground and muted foreground for title and description. |
-| `Destructive` | Applies the theme's destructive color to both title and description text. |
+| `Default` | Theme `border` and `background`, with `foreground` and `mutedForeground` for title and description. |
+| `Destructive` | Theme `destructive` for the border and title, `destructive` at 80% alpha for the description. |
 
 ### AlertStyle
 
@@ -170,12 +172,12 @@ fun Example() {
 |---|---|---|
 | `borderColors` | `Color` | Border color of the alert container. |
 | `backgroundColor` | `Color` | Background fill of the alert container. |
-| `titleColor` | `Color` | Text color for the title. Overridden by `Destructive` variant. |
-| `descriptionColor` | `Color` | Text color for the description. Overridden by `Destructive` variant. |
+| `titleColor` | `Color` | Text color for the title. |
+| `descriptionColor` | `Color` | Text color for the description. |
 
 ### AlertDefaults
 
 | Member | Description |
 |---|---|
-| `colors()` | Returns the default `AlertStyle` using `border`, `background`, `foreground`, and `mutedForeground` from the active theme. |
+| `colors(variant: AlertVariant = AlertVariant.Default)` | Returns the theme-derived `AlertStyle` for the given variant. `Default` uses `border`, `background`, `foreground` and `mutedForeground`. `Destructive` uses `destructive` for border, title and description. |
 

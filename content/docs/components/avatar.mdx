@@ -108,6 +108,7 @@ Supply `loadingContent` to replace the default fallback-text placeholder shown w
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -134,6 +135,8 @@ fun Example() {
 ## Custom error fallback
 
 Supply `errorContent` to render a custom composable when the image URL is invalid or the request fails. When omitted, `fallbackText` is shown instead.
+
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
 
 <Tabs items={["Preview","Code"]}>
 

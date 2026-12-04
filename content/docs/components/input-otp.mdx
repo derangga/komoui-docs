@@ -217,9 +217,11 @@ fun Example() {
 | `modifier` | `Modifier` | `Modifier` | Applied to the root `BasicTextField`. |
 | `length` | `Int` | `6` | Number of character slots to render. |
 | `enabled` | `Boolean` | `true` | When `false`, disables interaction and renders at 50 % alpha. |
+| `readOnly` | `Boolean` | `false` | When `true`, the slots show the value but reject edits. |
+| `focusRequester` | `FocusRequester?` | `null` | Attached to the text field so you can focus it programmatically. |
 | `isError` | `Boolean` | `false` | When `true`, slot borders switch to the `destructive` colour. |
 | `keyboardType` | `KeyboardType` | `KeyboardType.NumberPassword` | Soft-keyboard type. Numeric types automatically filter non-digit input. |
-| `keyboardActions` | `KeyboardActions` | `KeyboardActions.Default` | Callbacks for IME actions (e.g. `onDone`). |
+| `keyboardActions` | `KeyboardActions` | `KeyboardActions.Default` | Callbacks for IME actions. Only `onDone` fires, because the component sets no `imeAction`. |
 | `separatorIndices` | `Set<Int>` | `emptySet()` | Zero-based slot indices **after** which to render the separator. |
 | `separator` | `@Composable () -> Unit` | `{ InputOTPSeparator() }` | Composable placed between slot groups. |
 | `slotSize` | `Dp` | `InputOTPDefaults.SlotSize` (40 dp) | Width and height of each square slot. |

@@ -170,7 +170,7 @@ fun Example() {
 |---|---|---|---|
 | `containerModifier` | `Modifier` | `Modifier` | Applied to the outer `Column` that wraps the pager and indicator. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the pager itself. |
-| `state` | `PagerState?` | `null` | External pager state. An internal state is created when `null`. |
+| `state` | `PagerState?` | `null` | External pager state. An internal state is created when `null`. With an external state, `state.pageCount` decides how many pages the pager and the indicator use, not `itemCount`. |
 | `autoScroll` | `Boolean` | `false` | When `true`, advances pages automatically after `autoScrollDelayMillis`. Pauses during drag. |
 | `autoScrollDelayMillis` | `Long` | `3000` | Milliseconds between auto-scroll advances. |
 | `orientation` | `CarouselOrientation` | `CarouselOrientation.Horizontal` | Scroll axis. |
@@ -179,7 +179,7 @@ fun Example() {
 | `showIndicator` | `Boolean` | `false` | Whether to render the dot indicator below the pager. |
 | `indicatorStyle` | `IndicatorStyle` | `CarouselDefaults.carouselIndicator()` | Visual style of the dot indicator. |
 | `itemSpacing` | `Dp` | `8.dp` | Gap between individual pages. |
-| `itemCount` | `Int` | - | Total number of pages. |
+| `itemCount` | `Int` | - | Total number of pages. Used to create the internal state when `state` is `null`, and for the auto-scroll wrap-around (`(currentPage + 1) % itemCount`) in both cases. With an external `state`, `state.pageCount` decides the pager and indicator page count, so keep `itemCount` equal to it. |
 | `pageSize` | `PageSize` | `PageSize.Fill` | Size strategy for each page. Use `PageSize.Fixed(dp)` for partial-page peek. |
 | `onItemChanged` | `((Int) -> Unit)?` | `null` | Callback invoked with the new page index whenever the current page changes. |
 | `content` | `@Composable PagerScope.(position: Int) -> Unit` | - | Content for each page, keyed by zero-based `position`. |
@@ -199,7 +199,7 @@ fun Example() {
 | `inactiveColor` | `Color` | Fill color of inactive dots. |
 | `activeSize` | `Dp` | Diameter of the active dot. |
 | `inactiveSize` | `Dp` | Diameter of inactive dots. |
-| `shape` | `Shape` | Shape of each dot. Defaults to `CircleShape`. |
+| `shape` | `Shape` | Shape of each dot. Has no default. `CarouselDefaults.carouselIndicator()` sets `CircleShape`. |
 | `spacing` | `Dp` | Padding around each dot. |
 
 ### CarouselDefaults

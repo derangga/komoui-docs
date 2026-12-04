@@ -1,12 +1,37 @@
 ---
 title: Installation
 icon: Package
-description: Get started with our KomoUI component library by following these simple installation steps.
+description: Add KomoUI 0.5.0 to an Android, iOS, desktop or web Compose Multiplatform project and set up the theme.
 ---
 
-## Prerequisites
+KomoUI is a Gradle dependency for Compose Multiplatform. It runs on Android, iOS, desktop (JVM) and web (wasmJs). Upgrading from 0.4.x? Read the [migration guide](/docs/migration).
 
-Before you begin, make sure your project using Kotlin 2.2.0
+## Requirements
+
+| | KomoUI 0.5.0 needs |
+|---|---|
+| Kotlin | 2.4 or newer |
+| Compose Multiplatform | 1.13.0 or newer |
+| Android Gradle Plugin | 9.1.0 or newer |
+| Android `compileSdk` | 37.1 |
+| Android `minSdk` | 24 |
+| iOS | `iosArm64` and `iosSimulatorArm64`. The Intel simulator target `iosX64` is not published. |
+| Desktop | JVM |
+| Web | `wasmJs`, in the browser |
+
+Set `compileSdk` 37.1 like this:
+
+```kotlin
+android {
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
+}
+```
+
+Below API 26, enable [core library desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring) if you use the date and time components (`Calendar`, `DatePicker`), which rely on `java.time`.
 
 ## Installation Steps
 
@@ -14,16 +39,20 @@ Before you begin, make sure your project using Kotlin 2.2.0
 
 <Step>
 
-#### Update gradle dependency
+#### Add the dependency
 
-Update your `build.gradle` by adding KomoUI <a href="https://mvnrepository.com/artifact/io.github.derangga/komoui"><img className="maven-badge" src="https://badges.mvnrepository.com/badge/io.github.derangga/komoui/badge.svg?label=Maven" alt="Maven" /></a>
+Add KomoUI <a href="https://mvnrepository.com/artifact/io.github.derangga/komoui"><img className="maven-badge" src="https://badges.mvnrepository.com/badge/io.github.derangga/komoui/badge.svg?label=Maven" alt="Maven" /></a> to `commonMain` in your shared module:
 
 <Tabs items={["Groovy","Kotlin"]}>
 <Tab value="Groovy">
 
 ```groovy
-dependencies {
-    implementation 'io.github.derangga:komoui:komoui_version'
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation 'io.github.derangga:komoui:0.5.0'
+        }
+    }
 }
 ```
 
@@ -32,32 +61,230 @@ dependencies {
 <Tab value="Kotlin">
 
 ```kts
-dependencies {
-    implementation("io.github.derangga:komoui:komoui_version")
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("io.github.derangga:komoui:0.5.0")
+        }
+    }
 }
 ```
 
 </Tab>
 </Tabs>
 
+In an Android-only app, put the `implementation` line in the app module's `dependencies` block instead.
+
 </Step>
 
 <Step>
 
-#### Replace existing theme with KomoTheme
+#### Extra dependencies
+
+Declare these yourself when your code uses their types. KomoUI no longer brings them in.
+
+- `org.jetbrains.compose.material:material-icons-extended:1.7.3` for Material icons (`Icons.Default.*`). The icons in these docs come from it.
+- `org.jetbrains.compose.components:components-resources:1.13.0`, only if you use Compose resources.
+- `org.jetbrains.compose.ui:ui-tooling-preview:1.13.0`, only if you use `@Preview`.
 
 ```kotlin
+commonMain.dependencies {
+    implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
+}
+```
+
+</Step>
+
+<Step>
+
+#### Set up each platform
+
+Wrap your content in `KomoTheme` where each platform starts its Compose UI. Replace `// your screens` with your own screens or navigation.
+
+<Tabs items={["Android","iOS","Desktop","Web"]}>
+<Tab value="Android">
+
+```kotlin
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import com.komoui.themes.KomoTheme
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             KomoTheme {
-                // rest of your screen navigation or components
+                // your screens
             }
         }
     }
 }
 ```
+
+</Tab>
+
+<Tab value="iOS">
+
+Use these targets in your shared module. There is no `iosX64`:
+
+```kotlin
+kotlin {
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64()
+    ).forEach { iosTarget ->
+        iosTarget.binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
+    }
+}
+```
+
+Create the view controller in `iosMain`, in a file named `MainViewController.kt`. The Swift code below calls `MainViewControllerKt.MainViewController()`, which only resolves with that file name:
+
+```kotlin
+import androidx.compose.ui.window.ComposeUIViewController
+import com.komoui.themes.KomoTheme
+
+fun MainViewController() = ComposeUIViewController {
+    KomoTheme {
+        // your screens
+    }
+}
+```
+
+Show it from SwiftUI:
+
+```swift
+import UIKit
+import SwiftUI
+import ComposeApp
+
+struct ComposeView: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        MainViewControllerKt.MainViewController()
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+struct ContentView: View {
+    var body: some View {
+        ComposeView()
+            .ignoresSafeArea()
+    }
+}
+```
+
+</Tab>
+
+<Tab value="Desktop">
+
+Add the `jvm()` target and the Compose desktop runtime:
+
+```kotlin
+kotlin {
+    jvm()
+
+    sourceSets {
+        jvmMain.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
+        }
+    }
+}
+
+compose.desktop {
+    application {
+        mainClass = "com.example.app.MainKt"
+    }
+}
+```
+
+`kotlinx-coroutines-swing` is needed because KomoUI's Sonner toasts use `Dispatchers.Main`, and Compose Desktop does not include it. 1.11.0 is the version KomoUI builds with. Match the kotlinx-coroutines version your app already uses.
+
+Open a window in `jvmMain`, in a file named `main.kt`. `mainClass` is `<your package>.MainKt` and must match that file's package:
+
+```kotlin
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import com.komoui.themes.KomoTheme
+
+fun main() = application {
+    Window(onCloseRequest = ::exitApplication, title = "My app") {
+        KomoTheme {
+            // your screens
+        }
+    }
+}
+```
+
+Remote images in `Avatar` load through the Ktor Java engine on desktop.
+
+</Tab>
+
+<Tab value="Web">
+
+Add the `wasmJs` target:
+
+```kotlin
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+
+kotlin {
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        browser {
+            commonWebpackConfig {
+                outputFileName = "composeApp.js"
+            }
+        }
+        binaries.executable()
+    }
+}
+```
+
+Start the UI in `wasmJsMain`:
+
+```kotlin
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.window.ComposeViewport
+import com.komoui.themes.KomoTheme
+
+@OptIn(ExperimentalComposeUiApi::class)
+fun main() {
+    ComposeViewport {
+        KomoTheme {
+            // your screens
+        }
+    }
+}
+```
+
+Load the script from `src/wasmJsMain/resources/index.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My app</title>
+    <style>
+        html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    </style>
+    <script type="application/javascript" src="composeApp.js"></script>
+</head>
+<body>
+</body>
+</html>
+```
+
+On web, `LocalDate.format(pattern)` and `LocalDateTime.format(pattern)` support only the `y`, `M`, `d`, `H`, `h`, `m`, `s` and `a` tokens, with English names.
+
+</Tab>
+</Tabs>
 
 </Step>
 
@@ -68,13 +295,14 @@ class MainActivity : ComponentActivity() {
 ```kotlin
 import com.komoui.components.Button
 import com.komoui.components.Input
+import com.komoui.themes.styles
 
 @Composable
 fun ExampleInput() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(innerPadding)
+            .padding(16.dp)
     ) {
         var nameTxt by remember { mutableStateOf("John Doe") }
         Text(
@@ -98,4 +326,3 @@ fun ExampleInput() {
 </Step>
 
 </Steps>
-

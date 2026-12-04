@@ -1,11 +1,11 @@
 ---
 title: Popover
-description: A popover for Jetpack Compose that shows rich content in a floating panel, triggered by a button.
+description: A popover for Compose Multiplatform that shows rich content in a floating panel, triggered by a button.
 ---
 
 ## Basic Usage
 
-`Popover` renders its `content` in a floating panel positioned just below the `trigger`. Pass `open` to control visibility and `onDismissRequest` to close the popover when the user taps outside.
+`Popover` renders its `content` in a floating panel positioned below the `trigger`, or above it when there is no room below. Pass `open` to control visibility and `onDismissRequest` to close the popover when the user taps outside.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -84,14 +84,14 @@ fun Example() {
 | ------------------ | --------------------------- | -------- | --------------------------------------------------------------------------------------------- |
 | `open`             | `Boolean`                   | -        | Controls whether the popover panel is visible.                                                |
 | `modifier`         | `Modifier`                  | `Modifier` | Modifier applied to the inner content `Column` inside the floating panel.                   |
-| `onDismissRequest` | `(() -> Unit)?`             | `null`   | Called when the user taps outside the popover. Use this to set `open = false`.                |
-| `trigger`          | `@Composable () -> Unit`    | -        | The composable that anchors the popover. The panel appears just below this content.           |
+| `onDismissRequest` | `() -> Unit`                | -        | Required. Called when the user taps outside the popover. Use this to set `open = false`.      |
+| `trigger`          | `@Composable () -> Unit`    | -        | The composable that anchors the popover. The panel appears below this content, or above it if there is no room below. |
 | `content`          | `@Composable () -> Unit`    | -        | The content rendered inside the floating panel.                                               |
 
 ### Behaviour notes
 
-- The panel is positioned **below the trigger** with a fixed 12 dp gap, horizontally centered relative to it.
+- The panel is positioned **below the trigger** with a fixed 8 dp gap, horizontally centered relative to it. If it does not fit below, it flips above the trigger. It is also kept inside the window horizontally.
 - Content is automatically wrapped in `ProvideTextStyle` with the theme's `popoverForeground` color and 14 sp font size, so plain `Text` calls match the popover style without extra styling.
-- The popover uses Jetpack Compose's `Popup`, so it renders outside the normal layout hierarchy and is not clipped by parent containers.
+- The popover uses Compose's `Popup`, so it renders outside the normal layout hierarchy and is not clipped by parent containers.
 - `open` is fully controlled: you own the state. Toggle it in `trigger`'s `onClick` and reset it in `onDismissRequest`.
 

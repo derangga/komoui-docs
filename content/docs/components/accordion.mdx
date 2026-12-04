@@ -1,6 +1,6 @@
 ---
 title: Accordion
-description: A vertically stacked set of collapsible items with animated expand/collapse transitions and support for single or multi-item expansion.
+description: A vertically stacked set of collapsible items for Compose Multiplatform, with animated expand/collapse transitions and single or multi-item expansion.
 ---
 
 `Accordion` renders a vertical list of `AccordionItemData` entries. Each item has a tappable header with a rotating chevron and an animated content panel that fades and expands into view. By default multiple items can be open simultaneously; set `singleItemExpand = true` to allow only one open item at a time.
@@ -49,6 +49,45 @@ fun Example() {
 
 </Tabs>
 
+## Controlled state
+
+By default the accordion keeps its own open state, seeded from `defaultOpenItemId`. That state starts again whenever `defaultOpenItemId` or `singleItemExpand` changes. To own the state yourself, pass `openItems` together with `onOpenChange`. In controlled mode `defaultOpenItemId` is ignored, and `onOpenChange` receives the next set of open item IDs. With `singleItemExpand = true` the set holds at most one ID.
+
+```kotlin
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.komoui.components.Accordion
+import com.komoui.components.AccordionItemData
+
+@Composable
+fun Example() {
+    var openItems by remember { mutableStateOf(setOf("item-1")) }
+
+    val items = listOf(
+        AccordionItemData(
+            id = "item-1",
+            header = { Text("Is it accessible?") },
+            content = { Text("Yes. It adheres to the WAI-ARIA design pattern.") },
+        ),
+        AccordionItemData(
+            id = "item-2",
+            header = { Text("Is it styled?") },
+            content = { Text("Yes. It comes with default styles.") },
+        ),
+    )
+
+    Accordion(
+        items = items,
+        openItems = openItems,
+        onOpenChange = { openItems = it },
+    )
+}
+```
+
 ## API reference
 
 ### Accordion
@@ -57,8 +96,10 @@ fun Example() {
 |---|---|---|---|
 | `items` | `List<AccordionItemData>` | - | Ordered list of sections to render. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the root `Column` container. |
-| `defaultOpenItemId` | `String?` | `null` | ID of the item to expand on first composition. |
+| `defaultOpenItemId` | `String?` | `null` | ID of the item open by default (uncontrolled mode). State is re-seeded when this or `singleItemExpand` changes. |
 | `singleItemExpand` | `Boolean` | `false` | When `true`, opening an item collapses any currently open item. |
+| `openItems` | `Set<String>?` | `null` | Controlled set of open item IDs. When non-null the caller owns open state. |
+| `onOpenChange` | `((Set<String>) -> Unit)?` | `null` | Called with the next set of open item IDs when the user toggles an item. |
 
 ### AccordionItemData
 

@@ -1,6 +1,6 @@
 ---
 title: Drawer
-description: A bottom sheet drawer for Jetpack Compose and Kotlin Multiplatform that slides up over the current screen.
+description: A bottom sheet drawer for Compose Multiplatform that slides up over the current screen.
 ---
 
 `Drawer` wraps Material3's `ModalBottomSheet` with a themed drag handle, header row, scrollable content slot, and an optional right-aligned footer. Unlike `Dialog`, the `title`, `description`, and `content` slots are required; only `footer` is optional.
@@ -16,24 +16,24 @@ description: A bottom sheet drawer for Jetpack Compose and Kotlin Multiplatform 
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import com.komoui.components.Button
 import com.komoui.components.Drawer
 import com.komoui.components.DrawerAction
 import com.komoui.components.DrawerCancel
 import com.komoui.components.DrawerDescription
 import com.komoui.components.DrawerTitle
+import com.komoui.components.Input
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Example() {
     var showDrawer by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState()
-    val scope = rememberCoroutineScope()
-
-    fun hideDrawer() {
-        scope.launch { sheetState.hide() }.invokeOnCompletion {
-            if (!sheetState.isVisible) showDrawer = false
-        }
-    }
+    var nameTxt by remember { mutableStateOf("") }
+    var userTxt by remember { mutableStateOf("") }
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     Column(
         modifier = Modifier
@@ -80,11 +80,11 @@ fun Example() {
             )
         },
         footer = {
-            DrawerCancel(onClick = ::hideDrawer) {
+            DrawerCancel(onClick = { showDrawer = false }) {
                 Text("Cancel")
             }
             Spacer(modifier = Modifier.width(8.dp))
-            DrawerAction(onClick = ::hideDrawer) {
+            DrawerAction(onClick = { showDrawer = false }) {
                 Text("Save changes")
             }
         }
@@ -150,14 +150,6 @@ import com.komoui.components.DrawerTitle
 @Composable
 fun Example() {
     var showDrawer by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState()
-    val scope = rememberCoroutineScope()
-
-    fun hideDrawer() {
-        scope.launch { sheetState.hide() }.invokeOnCompletion {
-            if (!sheetState.isVisible) showDrawer = false
-        }
-    }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -172,7 +164,6 @@ fun Example() {
     Drawer(
         open = showDrawer,
         onDismissRequest = { showDrawer = false },
-        sheetState = sheetState,
         shouldDismissOnBackPress = false,
         title = { DrawerTitle { Text("Terms of Service") } },
         description = { DrawerDescription { Text("Please read and accept to continue.") } },
@@ -183,9 +174,57 @@ fun Example() {
             )
         },
         footer = {
-            DrawerAction(onClick = ::hideDrawer) {
+            DrawerAction(onClick = { showDrawer = false }) {
                 Text("I Accept")
             }
+        }
+    )
+}
+```
+
+## Partial expansion
+
+The default `sheetState` is `rememberBottomSheetState(initialValue = SheetValue.Hidden)`. A short drawer has a partially expanded state as well as an expanded one, and `sheetState.show()` goes to the partially expanded state.
+
+## Expanded only
+
+To skip the partially expanded state, pass a sheet state that enables only `Hidden` and `Expanded`. `rememberBottomSheetState` needs `@OptIn(ExperimentalMaterial3Api::class)`.
+
+```kotlin
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import com.komoui.components.Button
+import com.komoui.components.Drawer
+import com.komoui.components.DrawerDescription
+import com.komoui.components.DrawerTitle
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Example() {
+    var showDrawer by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Button(onClick = { showDrawer = true }) {
+            Text("Open Drawer")
+        }
+    }
+
+    Drawer(
+        open = showDrawer,
+        onDismissRequest = { showDrawer = false },
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        title = { DrawerTitle { Text("Filters") } },
+        description = { DrawerDescription { Text("Opens fully expanded.") } },
+        content = {
+            Text("Drawer content")
         }
     )
 }
@@ -202,7 +241,7 @@ fun Example() {
 | `open` | `Boolean` | - | Controls whether the bottom sheet is visible. |
 | `onDismissRequest` | `() -> Unit` | - | Called when the user swipes down or taps the scrim. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the inner content `Column`. |
-| `sheetState` | `SheetState` | `rememberModalBottomSheetState()` | Controls the sheet's animation state. Use with a coroutine scope to animate hide before clearing `open`. |
+| `sheetState` | `SheetState` | `rememberBottomSheetState(initialValue = SheetValue.Hidden)` | Controls the sheet's state. Short drawers have a partially expanded state, and `show()` goes there. |
 | `title` | `@Composable () -> Unit` | - | Title slot. Wrap content in `DrawerTitle`. |
 | `description` | `@Composable () -> Unit` | - | Description slot. Wrap content in `DrawerDescription`. |
 | `content` | `@Composable ColumnScope.() -> Unit` | - | Main content slot between the header and footer. |
@@ -248,5 +287,4 @@ A secondary cancel button using `ButtonVariant.Outline`. Place inside the `foote
 | `modifier` | `Modifier` | `Modifier` | Applied to the button. |
 | `content` | `@Composable () -> Unit` | - | Button label, typically a `Text`. |
 
-> **Animating the sheet closed**: calling `showDrawer = false` directly snaps the sheet away without animation. For a smooth slide-out, use `scope.launch { sheetState.hide() }.invokeOnCompletion { if (!sheetState.isVisible) showDrawer = false }`.
-
+> Closing the drawer, whether through `onDismissRequest` or by setting `open = false`, plays the exit animation before the content is removed. You do not need to hide the sheet yourself first.

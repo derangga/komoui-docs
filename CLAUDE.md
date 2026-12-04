@@ -1,6 +1,6 @@
 # komoui-docs
 
-Docs site for [KomoUI](https://github.com/derangga/komoui), a Kotlin Multiplatform UI library for Jetpack Compose inspired by shadcn/ui. Live at komoui.site. Most work here is writing or updating component docs.
+Docs site for [KomoUI](https://github.com/derangga/komoui), a Compose Multiplatform UI library for Android, iOS, desktop and web, inspired by shadcn/ui. Live at komoui.site. Most work here is writing or updating component docs.
 
 ## Stack
 

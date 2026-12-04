@@ -21,9 +21,9 @@ export const Route = createFileRoute("/llms.txt")({
         new Response(
           [
             "# KomoUI\n",
-            "> KomoUI (Kotlin Modern UI) is a Kotlin Multiplatform UI library for Jetpack",
-            "> Compose, inspired by shadcn/ui. Beautifully designed components you copy and",
-            "> paste into your apps, targeting Android, iOS, Desktop, and Web.",
+            "> KomoUI (Kotlin Modern UI) is a Compose Multiplatform UI library for Android,",
+            "> iOS, desktop (JVM) and web (wasmJs), inspired by shadcn/ui. Beautifully designed",
+            "> components you add with one Gradle dependency.",
             ...render(source.getPageTree().children),
             `\n## Optional\n\n- [Full documentation](${site}/llms-full.txt): Every page as Markdown in one file`,
           ].join("\n") + "\n"

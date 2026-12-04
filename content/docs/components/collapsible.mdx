@@ -7,6 +7,8 @@ description: A fully controlled single-section disclosure primitive with animate
 
 ## Basic usage
 
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
+
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
@@ -21,6 +23,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.komoui.components.Collapsible
+import com.komoui.themes.radius
 import com.komoui.themes.styles
 
 @Composable
@@ -78,7 +84,9 @@ fun Example() {
 
 ## With icon
 
-Animate an `Icon` rotation with `animateFloatAsState` to give a visual hint of the open direction.
+Animate an `Icon` rotation with `animateFloatAsState` to give a visual hint of the open direction. Here the chevron in the trigger turns 180 degrees when the section opens.
+
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
 
 <Tabs items={["Preview","Code"]}>
 
@@ -109,6 +117,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.komoui.components.Collapsible
+import com.komoui.themes.radius
 import com.komoui.themes.styles
 
 @Composable
@@ -116,6 +125,7 @@ fun Example() {
     var open by remember { mutableStateOf(false) }
     val styles = MaterialTheme.styles
     val radius = MaterialTheme.radius
+    val rotation by animateFloatAsState(targetValue = if (open) 180f else 0f)
 
     val rows = listOf(
         "@radix-ui/primitives",
@@ -156,13 +166,19 @@ fun Example() {
 
             CollapsibleTrigger(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(radius.md))
-                    .background(styles.secondary).padding(horizontal = 16.dp, vertical = 10.dp)
+                    .background(styles.secondary).padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = if (open) "Show less" else "Show ${rows.size - 1} more",
                     color = styles.foreground,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                    modifier = Modifier.align(Alignment.CenterVertically)
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                )
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    modifier = Modifier.rotate(rotation)
                 )
             }
         }

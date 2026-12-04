@@ -3,7 +3,7 @@ title: Checkbox
 description: A 24 dp rounded square toggle with animated color transitions, a disabled state, and full color customization via CheckboxDefaults.
 ---
 
-`Checkbox` renders a 24 dp square with a `sm` corner radius. Background, border, and checkmark colors all animate over 100 ms when the state changes. When pressed, the border briefly switches to the theme's `ring` color as a focus indicator.
+`Checkbox` renders a 24 dp square with a `sm` corner radius inside a 48 dp touch target. Background, border, and checkmark colors all animate over 100 ms when the state changes. While pressed, the border switches to the theme's `ring` color as a press effect. A separate 2 dp focus ring appears only for keyboard focus, like CSS `:focus-visible`.
 
 ## Basic usage
 
@@ -96,7 +96,7 @@ fun Example() {
 
 ## Custom colors
 
-Override any color token via `CheckboxDefaults.colors().copy(...)`. The example below wires border and fill colors to state so the surrounding card also reacts to the checked value.
+Override any color token with `CheckboxDefaults.colors { copy(...) }`. The example below wires border and fill colors to state so the surrounding card also reacts to the checked value.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -149,10 +149,12 @@ fun Example() {
             Checkbox(
                 checked = checked,
                 onCheckedChange = { checked = it },
-                colors = CheckboxDefaults.colors().copy(
-                    checkedColor = accentColor,
-                    checkedBorderColor = accentColor,
-                ),
+                colors = CheckboxDefaults.colors {
+                    copy(
+                        checkedColor = accentColor,
+                        checkedBorderColor = accentColor,
+                    )
+                },
             )
             Column {
                 Text("Enable notifications")
@@ -177,12 +179,12 @@ fun Example() {
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `checked` | `Boolean` | - | Whether the checkbox is currently checked. |
-| `onCheckedChange` | `((Boolean) -> Unit)?` | - | Called with the new value when the user toggles. Pass `null` to make the checkbox non-interactive while still rendering state. |
-| `modifier` | `Modifier` | `Modifier` | Applied to the 24 dp box. |
+| `onCheckedChange` | `((Boolean) -> Unit)?` | - | Called with the new value when the user toggles. Passing `null` still draws the checkbox as focusable and clickable, with `Role.Checkbox` and a ripple, but taps do nothing. Use `enabled = false` to make it non-interactive. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the checkbox. It wraps a 48 dp touch target around the 24 dp box. |
 | `enabled` | `Boolean` | `true` | When `false`, the checkbox ignores input and renders with the `muted` color. |
-| `colors` | `CheckboxColors` | `CheckboxDefaults.colors()` | Color tokens for each visual state. |
+| `colors` | `CheckboxStyle` | `CheckboxDefaults.colors()` | Color tokens for each visual state. |
 
-### CheckboxColors
+### CheckboxStyle
 
 | Field | Type | Description |
 |---|---|---|
@@ -199,5 +201,6 @@ fun Example() {
 
 | Member | Description |
 |---|---|
-| `colors()` | Returns a `CheckboxColors` using `primary` for checked states, `input` for the unchecked border, and `muted` for the disabled background. |
+| `colors()` | Returns a `CheckboxStyle` using `primary` for checked states, `input` for the unchecked border, and `muted` for the disabled background. |
+| `colors(overrides: CheckboxStyle.() -> CheckboxStyle)` | Returns the default `CheckboxStyle` mutated by `overrides`, for example `colors { copy(checkedColor = ...) }`. |
 

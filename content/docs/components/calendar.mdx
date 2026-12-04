@@ -1,13 +1,13 @@
 ---
 title: Calendar
-description: A Jetpack Compose calendar component. Supports single date selection, date range selection, date restriction modes, month/year picker dialogs, and full color customization.
+description: A Compose Multiplatform calendar component. Supports single date selection, date range selection, date restriction modes, month/year picker dialogs, and full color customization.
 ---
 
 `Calendar` renders a month grid with navigation arrows, clickable month/year selector chips, and a day grid. It comes in two flavors of the primary composable: a convenience overload for single-date selection and a `selectionMode`-based overload that additionally supports range selection.
 
 ## Basic Usage
 
-The simplest way to use the calendar is through the single-date convenience overload. Pass `selectedDate` and an `onDateSelected` callback.
+The simplest way to use the calendar is through the single-date convenience overload. Pass `selectedDate` and an `onDateSelected` callback. Days spilling in from the previous or next month are tappable too. Tapping one selects it and moves the calendar to that month.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -254,7 +254,48 @@ fun Example() {
 
 </Tabs>
 
-> `initialMonth` is only used on first composition. To programmatically navigate months after the calendar is rendered, hoist the state into a `YearMonth` variable and pass it each time.
+> `initialMonth` seeds the displayed month, and the calendar starts again from it whenever its value changes. It does not follow the user's own navigation. To read or drive the month from your code, use the controlled `month` and `onMonthChange` parameters below.
+
+## Controlled month
+
+Pass `month` together with `onMonthChange` to own the displayed month. `onMonthChange` fires when the user taps the arrows, picks a month or year, or taps a day from another month. When `month` is non-null, the calendar only changes month when you update it, and `initialMonth` is ignored. Use `YearMonth.withMonth` and `YearMonth.withYear` to jump to a month or year.
+
+```kotlin
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.komoui.components.Button
+import com.komoui.components.Calendar
+import com.komoui.components.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+
+@Composable
+fun Example() {
+    var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
+    var month by remember { mutableStateOf(YearMonth(2025, Month.JANUARY)) }
+
+    Column {
+        Calendar(
+            selectedDate = selectedDate,
+            onDateSelected = { selectedDate = it },
+            month = month,
+            onMonthChange = { month = it },
+        )
+
+        Button(onClick = { month = month.withMonth(12) }) {
+            Text("Jump to December")
+        }
+    }
+}
+```
+
+## Disabled calendar
+
+Set `enabled = false` to disable the whole calendar. The navigation arrows, month and year chips and every day cell stop responding, and the calendar is drawn at 50% opacity. Both `Calendar` overloads accept it.
 
 ## Custom Styles
 
@@ -269,8 +310,10 @@ Pass a `CalendarStyle` to the `colors` parameter to override any color token. Us
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.material3.MaterialTheme
 import com.komoui.components.Calendar
 import com.komoui.components.CalendarDefaults
+import com.komoui.themes.styles
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -329,7 +372,10 @@ Single-date selection overload. Internally wraps `selectedDate` + `onDateSelecte
 | `modifier` | `Modifier` | `Modifier` | Applied to the calendar container. |
 | `selectedDate` | `LocalDate?` | `null` | The currently selected date. |
 | `onDateSelected` | `(LocalDate) -> Unit` | - | Called when the user taps a date. |
-| `initialMonth` | `YearMonth` | `YearMonth.now()` | The month shown on first render. |
+| `initialMonth` | `YearMonth` | `YearMonth.now()` | The month shown in uncontrolled mode. The calendar restarts from it when its value changes. |
+| `month` | `YearMonth?` | `null` | Controlled displayed month. When non-null, the caller owns navigation. |
+| `onMonthChange` | `((YearMonth) -> Unit)?` | `null` | Called when the displayed month changes through the arrows, the pickers or a tap on a day from another month. |
+| `enabled` | `Boolean` | `true` | When `false`, navigation and day cells ignore input and the calendar is drawn at 50% opacity. |
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which dates are clickable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens for the calendar. |
 
@@ -341,7 +387,10 @@ Full overload used for both single and range selection.
 |---|---|---|---|
 | `modifier` | `Modifier` | `Modifier` | Applied to the calendar container. |
 | `selectionMode` | `CalendarSelectionMode` | - | Single or range selection configuration. |
-| `initialMonth` | `YearMonth` | `YearMonth.now()` | The month shown on first render. |
+| `initialMonth` | `YearMonth` | `YearMonth.now()` | The month shown in uncontrolled mode. The calendar restarts from it when its value changes. |
+| `month` | `YearMonth?` | `null` | Controlled displayed month. When non-null, the caller owns navigation. |
+| `onMonthChange` | `((YearMonth) -> Unit)?` | `null` | Called when the displayed month changes through the arrows, the pickers or a tap on a day from another month. |
+| `enabled` | `Boolean` | `true` | When `false`, navigation and day cells ignore input and the calendar is drawn at 50% opacity. |
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which dates are clickable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens for the calendar. |
 
@@ -393,6 +442,8 @@ Helper class used for calendar navigation. Provides factory methods and arithmet
 | `minusMonths(n)` | Returns a new `YearMonth` reduced by `n` months. |
 | `atDay(day)` | Returns a `LocalDate` for the given day in this month. |
 | `lengthOfMonth()` | Number of days in the month (leap-year aware). |
+| `withMonth(monthValue: Int)` | Returns a new `YearMonth` in the same year with the given month number (1 to 12). |
+| `withYear(newYear: Int)` | Returns a new `YearMonth` in the given year with the same month. |
 
 ### CalendarStyle
 
@@ -400,7 +451,6 @@ All color tokens used to render the calendar. Obtain a default instance via `Cal
 
 | Field | Type | Description |
 |---|---|---|
-| `background` | `Color` | Background of the calendar container. |
 | `border` | `Color` | Border around the calendar container. |
 | `leftIconTint` | `Color` | Tint of the previous-month arrow icon. |
 | `rightIconTint` | `Color` | Tint of the next-month arrow icon. |

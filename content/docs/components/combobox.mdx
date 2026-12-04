@@ -76,5 +76,23 @@ fun Example() {
 | `modifier` | `Modifier` | `Modifier` | Applied to the root `Column` containing the trigger and popup. |
 | `enabled` | `Boolean` | `true` | When `false`, the trigger is non-interactive and renders with the `muted` background. |
 | `placeholder` | `String` | `"Select option..."` | Text shown in the trigger when `selectedOption` is `null`. |
+| `isError` | `Boolean` | `false` | When `true`, the trigger border uses `colors.errorBorder` and `supportingText` uses `colors.errorSupportingText`. |
+| `supportingText` | `String?` | `null` | Text shown below the trigger. |
+| `colors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the trigger: text, placeholder, border, focused border, error border and supporting text. |
 | `dropdownMaxHeight` | `Dp` | `200.dp` | Maximum height of the scrollable option list inside the popup. |
 
+### FieldColors
+
+`FieldColors` is shared by `ComboBox`, `Select` and `DatePicker`. Use `KomoFieldDefaults.colors { copy(...) }` to override single tokens. The popup keeps the popover colors from the theme.
+
+| Field | Type | Description |
+|---|---|---|
+| `text` | `Color` | Color of the selected value. |
+| `placeholder` | `Color` | Color of the placeholder, and of the value when `enabled = false`. |
+| `border` | `Color` | Border color at rest. |
+| `focusedBorder` | `Color` | Border color on keyboard focus, while pressed, and while the popup is open. |
+| `errorBorder` | `Color` | Border color when `isError = true`. It wins over every other state. |
+| `supportingText` | `Color` | Color of `supportingText`. |
+| `errorSupportingText` | `Color` | Color of `supportingText` when `isError = true`. |
+
+The focus border is keyboard-only: tapping or clicking the trigger does not leave it focus-bordered. The border still uses `focusedBorder` while the trigger is pressed and while the popup is open.

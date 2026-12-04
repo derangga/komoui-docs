@@ -1,6 +1,6 @@
 ---
 title: Dropdown Menu
-description: A dropdown menu for Jetpack Compose that shows a list of actions, triggered by a button.
+description: A dropdown menu for Compose Multiplatform that shows a list of actions, triggered by a button.
 ---
 
 `DropdownMenu` wraps the trigger and the popover in a single composable. Pass the anchor element to the `trigger` slot and menu items as `content`. The menu floats below the trigger with a 4 dp gap by default.
@@ -69,7 +69,14 @@ fun Example() {
 
 `DropdownMenuItem`'s `content` runs in a `RowScope`, so you can place an icon before or after the label without any extra wrapper.
 
+Icons in these examples come from `material-icons-extended`. See [Installation](/docs/installation#extra-dependencies).
+
 ```kotlin
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import com.komoui.components.Button
 import com.komoui.components.DropdownMenu
 import com.komoui.components.DropdownMenuItem
@@ -165,7 +172,7 @@ fun Example() {
 | `onDismissRequest` | `() -> Unit` | - | Called when the user taps outside the menu. |
 | `trigger` | `@Composable () -> Unit` | - | The anchor element that opens the menu (e.g., a `Button`). Rendered directly above the popup. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the menu container. |
-| `offset` | `DpOffset` | `DpOffset(0.dp, 4.dp)` | Pixel offset of the popup from the trigger anchor. |
+| `offset` | `DpOffset` | `DpOffset(0.dp, 4.dp)` | Offset of the popup from the trigger anchor, in `dp`. |
 | `content` | `@Composable ColumnScope.() -> Unit` | - | Menu items slot, typically `DropdownMenuItem` and `DropdownMenuSeparator`. |
 
 ### DropdownMenuItem

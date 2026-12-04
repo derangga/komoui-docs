@@ -67,6 +67,7 @@ Pass any composable directly inside `Card` without using the slot helpers. Coil3
 <Tab value="Code">
 
 ```kotlin
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -135,7 +136,7 @@ fun Example() {
 
 ## Custom shadow
 
-Pass a `List<BoxShadow>` to `shadow` to adjust depth or remove the shadow entirely. Use `MaterialTheme.shadow` presets or supply your own values.
+Pass a `List<BoxShadow>` to `shadow` to adjust depth or remove the shadow entirely. Use the presets on `MaterialTheme.styles`, such as `shadowMd()`, or supply your own `BoxShadow` values.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -157,19 +158,19 @@ import com.komoui.components.Card
 import com.komoui.components.CardContent
 import com.komoui.components.CardHeader
 import com.komoui.components.CardTitle
-import com.komoui.themes.shadow
+import com.komoui.themes.styles
 
 @Composable
 fun Example() {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-        shadow = MaterialTheme.shadow.mdx,
+        shadow = MaterialTheme.styles.shadowMd(),
     ) {
         CardHeader {
             CardTitle { Text("Deeper shadow") }
         }
         CardContent {
-            Text("This card uses the mdx shadow preset.")
+            Text("This card uses the shadowMd preset.")
         }
     }
 }
@@ -179,7 +180,7 @@ fun Example() {
 
 </Tabs>
 
-> Override the global shadow scale by extending `BoxShadow` and passing it to `KomoTheme`.
+> To change the shadow presets for every component, override the `shadow*()` functions in a custom `KomoStyles` and pass it to `KomoTheme`. `BoxShadow` is a final data class and `KomoTheme` has no shadow parameter. See [Theming](/docs/theming#shadows).
 
 ## Centered header
 
@@ -232,7 +233,7 @@ fun Example() {
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `modifier` | `Modifier` | `Modifier` | Applied to the inner `Column` content area. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the outer `Box` that draws the shadow, clip, and border. |
 | `radius` | `Dp` | `MaterialTheme.radius.lg` | Corner radius for the card border and clip. |
 | `shadow` | `List<BoxShadow>` | `MaterialTheme.styles.shadow()` | Drop shadow(s) drawn behind the card. Pass `emptyList()` to remove. |
 | `content` | `@Composable ColumnScope.() -> Unit` | - | Card body; receives `ColumnScope` so standard column modifiers apply. |

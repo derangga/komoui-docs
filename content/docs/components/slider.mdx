@@ -1,6 +1,6 @@
 ---
 title: Slider
-description: A slider for Jetpack Compose that lets users select a value from within a given range.
+description: A slider for Compose Multiplatform that lets users select a value from within a given range.
 ---
 
 ## Basic Usage
@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.komoui.components.Slider
+import kotlin.math.roundToInt
 
 @Composable
 fun Example() {
@@ -47,7 +48,7 @@ fun Example() {
             valueRange = 0f..100f,
         )
         Text(
-            text = "Value: %.0f".format(sliderValue),
+            text = "Value: ${sliderValue.roundToInt()}",
             fontSize = 14.sp
         )
     }
@@ -69,13 +70,28 @@ fun Example() {
 | `modifier`      | `Modifier`                                | `Modifier`  | Modifier applied to the slider. The component applies `fillMaxWidth()` and `height(20.dp)` internally.          |
 | `valueRange`    | `ClosedFloatingPointRange<Float>`         | `0f..1f`    | The range of selectable values.                                                                                 |
 | `steps`         | `Int`                                     | `0`         | Number of discrete stops between start and end. `0` means continuous. Must be `≥ 0`.                           |
-| `enabled`       | `Boolean`                                 | `true`      | When false, interaction is disabled and the component renders at reduced opacity.                               |
-| `colors`        | `SliderColors?`                           | `null`      | Custom Material3 `SliderColors`. When `null`, KomoUI theme tokens are applied automatically.                    |
+| `enabled`       | `Boolean`                                 | `true`      | When false, interaction is disabled and the component renders with reduced opacity.                               |
+| `colors`        | `SliderStyle`                             | `SliderDefaults.colors()` | Color tokens for the thumb and track; see `SliderStyle`.                                           |
 
 ### Behaviour notes
 
 - The thumb is a 20 dp circle with a 2 dp `primary`-colored border and a `background`-colored fill.
 - The track is 8 dp tall with fully rounded corners; the active (left) portion uses `primary` and the inactive (right) portion uses `secondary`.
-- When `enabled = false`, both active and inactive track colors are rendered at 50% alpha; the thumb uses `mutedForeground` at 50% alpha.
-- `steps = 0` produces a continuous slider; `steps = N` adds `N` tick marks between the endpoints and snaps to `N + 2` positions total (start + N steps + end).
+- When `enabled = false`, the active and inactive track colors and the thumb border are rendered at 50% alpha. The thumb fill is unchanged.
+- The track has no tick marks. `steps = 0` produces a continuous slider; `steps = N` snaps the thumb to `N + 2` positions (start + N steps + end) without drawing marks.
 
+### `SliderStyle`
+
+| Field         | Type    | Description                                    |
+| ------------- | ------- | ---------------------------------------------- |
+| `thumb`       | `Color` | Thumb fill. Defaults to `background`.          |
+| `thumbBorder` | `Color` | Thumb border. Defaults to `primary`.           |
+| `track`       | `Color` | Inactive track. Defaults to `secondary`.       |
+| `activeTrack` | `Color` | Active track. Defaults to `primary`.           |
+
+### `SliderDefaults`
+
+| Member                                                 | Description                                                                                       |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `colors()`                                             | Returns the default `SliderStyle` from the current theme.                                         |
+| `colors(overrides: SliderStyle.() -> SliderStyle)`     | Returns the default `SliderStyle` mutated by `overrides`, for example `colors { copy(activeTrack = ...) }`. |
