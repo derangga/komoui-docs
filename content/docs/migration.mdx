@@ -7,7 +7,7 @@ description: Upgrade from KomoUI 0.4.1 to 0.5.0, or move from shadcn-ui-kmp, wit
 This guide covers two upgrades:
 
 - [0.4.1 to 0.5.0](#041-to-050)
-- [From shadcn-ui-kmp](#from-shadcn-ui-kmp). If you still use `shadcn-ui-kmp`, do this one first.
+- [From shadcn-ui-kmp](#from-shadcn-ui-kmp). If you still use `shadcn-ui-kmp`, start here. Then continue with the first guide.
 
 ## 0.4.1 to 0.5.0
 
@@ -26,9 +26,9 @@ This guide covers two upgrades:
 | Android `compileSdk` | 36 | 37.1 or newer |
 | kotlinx-datetime | 0.7.1 | 0.8.0 or newer |
 
-The Android Gradle Plugin minimum comes from `androidx.compose.foundation` 1.13.0, which requires it in its AAR metadata. Moving from 8.x is a major upgrade, so plan for new Gradle and plugin versions too. `minSdk` stays at 24.
+`androidx.compose.foundation` 1.13.0 requires Android Gradle Plugin 9.1.0 or newer in its AAR metadata. Going from 8.x to 9.x is a major upgrade, so you may need newer Gradle and plugin versions too. `minSdk` stays at 24.
 
-Set `compileSdk` 37.1 like this:
+To set `compileSdk` to 37.1:
 
 ```kotlin
 android {
@@ -54,22 +54,24 @@ KomoUI no longer publishes `iosX64`, the iOS simulator target for Intel Macs. Re
 
 ### Dependencies
 
-KomoUI now exposes kotlinx-datetime as part of its API. You no longer need to declare it to use `Calendar` or `DatePicker`. If you keep your own declaration, use 0.8.0 or newer.
+KomoUI now includes kotlinx-datetime in its public API, so you do not need to declare it to use `Calendar` or `DatePicker`. If you do declare it, use 0.8.0 or newer.
 
-KomoUI no longer depends on `components-resources` or `ui-tooling-preview`. In 0.4.1, your iOS code could use them through KomoUI. If your shared or iOS code uses Compose resources or `@Preview` without declaring these libraries, add the ones you use:
+KomoUI no longer depends on `components-resources`, `ui-tooling-preview` or `material-icons-extended`. In 0.4.1, your iOS code could use them through KomoUI without declaring them. If your shared or iOS code still uses Compose resources, `@Preview` or Material icons, add the libraries you need:
 
 ```kotlin
 commonMain.dependencies {
+    // Compose resources
     implementation("org.jetbrains.compose.components:components-resources:1.13.0")
+    // @Preview
     implementation("org.jetbrains.compose.ui:ui-tooling-preview:1.13.0")
+    // Material icons
+    implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
 }
 ```
 
-KomoUI no longer depends on `material-icons-extended`, which your iOS code could use through KomoUI in 0.4.1. If your shared or iOS code uses Material icons without declaring it, add `org.jetbrains.compose.material:material-icons-extended:1.7.3`.
-
 ### DataTable
 
-**`pageSize` is now a controlled value.** Its type changed from `Int = 10` to `Int? = null`, and there is a new `initialPageSize: Int = 10`. A call such as `pageSize = 20` still compiles and still shows 20 rows per page. But the size is fixed by you: if you add the new `pageSizeOptions` selector, or call `setPageSize` in a custom pagination slot, the table keeps showing 20 rows until you update `pageSize`.
+**`pageSize` is now a controlled value.** Its type changed from `Int = 10` to `Int? = null`. There is also a new parameter, `initialPageSize: Int = 10`. A call such as `pageSize = 20` still compiles and still shows 20 rows per page. But now you control the size. If you add the new `pageSizeOptions` selector, or call `setPageSize` in a custom pagination slot, the table keeps showing 20 rows until you update `pageSize`.
 
 If 20 is only the starting size, use `initialPageSize`:
 
@@ -101,18 +103,18 @@ DataTable(
 
 **A reload keeps the page.** This applies when you do not pass `pageIndex`.
 
-- When `items` empties and fills again in one step (100 rows, then 0, then 100), the table stays on its page. 0.4.1 went back to the first page.
-- When the rows come back in steps (100, 0, 20, 100), the table moves to the last page that the first non-empty batch has, if yours is past it, and stays there. In this example, at 10 rows per page, that is the second page (index 1).
-- When the rows shrink and then grow again, the table stays on the page it was moved to, as in 0.4.1.
-- The new `initialPageIndex` is held while rows are still loading. The table shows the last page it has until enough rows arrive, unless the user navigates or the page size changes while rows are shown.
+- If `items` empties and fills again in one step (100 rows, then 0, then 100), the table stays on its page. 0.4.1 went back to the first page.
+- If rows come back in steps (100, 0, 20, 100), the table moves to the last page that the first non-empty batch can fill, when the current page is past it. It stays there when the rest of the rows arrive. At 10 rows per page, that is the second page (index 1).
+- If rows shrink and later grow again, the table stays on the page it was moved to. This is the same as 0.4.1.
+- The new `initialPageIndex` waits for rows to load. Until enough rows arrive, the table shows the last page it has. This stops if the user changes page, or if the page size changes while rows are shown.
 
 **The footer looks different.**
 
 - The default pagination is now numbered pages, centered. Before, it was Previous and Next buttons at the end.
 - `DefaultPagination` has a new `alignment` parameter, which defaults to `Alignment.CenterHorizontally`.
-- The "Page X of Y" text is gone, also when you use a custom `pagination` slot.
+- The "Page X of Y" text is gone, including in a custom `pagination` slot.
 
-To move the pager to the end and add the page text on its own line above it (this does not put the text back in the summary row):
+To put the pager at the end and show the page text on its own line above it, use the code below. The text does not return to the summary row.
 
 ```kotlin
 pagination = {
@@ -132,9 +134,9 @@ pagination = {
 
 ### Text fields
 
-`Input`, `InputGroup` and `InputOTP` are now built on Compose's state-based text fields. Their `value` and `onValueChange` parameters, and those of `Textarea`, `SidebarInput` and `ComboBox`, work as before.
+`Input`, `InputGroup` and `InputOTP` are now built on Compose's state-based text fields. The `value` and `onValueChange` parameters of `Input`, `InputGroup`, `InputOTP`, `Textarea`, `SidebarInput` and `ComboBox` work as before.
 
-**Source change.** `Input` and `InputGroup` no longer take `visualTransformation`. In its place is `outputTransformation: OutputTransformation? = null`, which edits the displayed text without changing `value`. Rewrite your `VisualTransformation` as an `OutputTransformation`. You no longer write an offset mapping:
+**Source change.** `Input` and `InputGroup` no longer take `visualTransformation`. They take `outputTransformation: OutputTransformation? = null` instead. It changes the displayed text without changing `value`. Rewrite your `VisualTransformation` as an `OutputTransformation`. You no longer need an offset mapping:
 
 ```diff
   Input(
@@ -147,7 +149,7 @@ pagination = {
   )
 ```
 
-For passwords, use the new `textObfuscationMode` parameter, which is the last one:
+For password fields, use the new `textObfuscationMode` parameter. It is the last parameter:
 
 ```diff
   Input(
@@ -162,19 +164,19 @@ Import `TextObfuscationMode` from `androidx.compose.foundation.text.input`. When
 
 - It is always a single line. `singleLine`, `maxLines` and `minLines` are ignored.
 - `outputTransformation` is ignored.
-- Its text cannot be copied or cut, also while it is visible.
+- Its text cannot be copied or cut, even while it is visible.
 - It uses a password keyboard without auto-correct, unless your `keyboardOptions` say otherwise.
-- To show and hide the password, switch between modes as above. Switching to or from `null` replaces the field, which loses focus.
+- To show or hide the password, switch between modes as above. Switching to or from `null` replaces the field, and the field loses focus.
 
-**Keyboard actions.** `keyboardActions` still takes `KeyboardActions`. The callback is now chosen from `keyboardOptions.imeAction`, not from the action the keyboard sends:
+**Keyboard actions.** `keyboardActions` still takes `KeyboardActions`. The callback that runs now depends on `keyboardOptions.imeAction`, not on the action the keyboard sends:
 
 - With no `imeAction`, `onDone` runs when a soft keyboard sends an action, such as Done on a single-line field or on an Android number keyboard. A new line in a multi-line field does not run it.
-- Hardware Enter on a single-line field with no `imeAction` runs no callback, as in 0.4.1.
-- If a keyboard sends a different action than the one you asked for, the callback for the one you asked for runs. With no `imeAction`, that is `onDone`.
+- Hardware Enter on a single-line field with no `imeAction` runs no callback. This is the same as 0.4.1.
+- If the keyboard sends a different action than the one you set, the callback for the action you set runs. With no `imeAction`, that is `onDone`.
 
 ### Drawer
 
-The default `sheetState` of `Drawer` is now `rememberBottomSheetState(initialValue = SheetValue.Hidden)`, because Material 3 deprecated `rememberModalBottomSheetState`. A short drawer now has a partially expanded state too, and `sheetState.show()` goes to it. To allow only the expanded state:
+The default `sheetState` of `Drawer` is now `rememberBottomSheetState(initialValue = SheetValue.Hidden)`, because Material 3 deprecated `rememberModalBottomSheetState`. A short drawer now also has a partially expanded state, and `sheetState.show()` opens to that state. To allow only the expanded state, use:
 
 ```kotlin
 Drawer(
@@ -186,21 +188,21 @@ Drawer(
 )
 ```
 
-This needs `@OptIn(ExperimentalMaterial3Api::class)`.
+Add `@OptIn(ExperimentalMaterial3Api::class)` where you use it.
 
 ### Localized strings
 
-`KomoStrings` has three new strings: `currentPage`, `more` and `rowsPerPage`. Translate them if you override the defaults. `currentPage` and `more` come right after `next`. If you construct `KomoStrings` with positional arguments, the code can still compile but put later strings in the wrong fields, so switch to named arguments.
+`KomoStrings` has three new strings: `currentPage`, `more` and `rowsPerPage`. If you override the default strings, translate these too. `currentPage` and `more` sit right after `next`. If you create `KomoStrings` with positional arguments, your code can still compile but put later strings in the wrong fields. Switch to named arguments.
 
-`DataTable` no longer shows `pageIndicator` as text. The default pagination uses it as the screen reader state of the current page.
+`DataTable` no longer shows `pageIndicator` as text. The default pagination now uses it only to describe the current page to screen readers.
 
 ### Tabs
 
 The content of `Tabs` now slides when the selected tab changes. This affects your `content` lambda:
 
-- Render from the `tabIndex` argument, not from your own selected-tab state. The old and new tab are both on screen during the slide.
-- State you `remember` inside `content` is not kept across tab changes. Move it above `Tabs` if you need to keep it.
-- Several top-level composables in `content` now draw on top of each other. Wrap them in a `Column`.
+- Read the `tabIndex` argument, not your own selected-tab state. During the slide, both the old and the new tab are on screen.
+- State you `remember` inside `content` is lost when the tab changes. To keep it, move it above `Tabs`.
+- If `content` has several top-level composables, they now draw on top of each other. Wrap them in a `Column`.
 
 ```diff
   Tabs(selectedTabIndex = selected, onTabSelected = { selected = it }, tabs = tabs) { tabIndex ->
@@ -217,31 +219,31 @@ The content of `Tabs` now slides when the selected tab changes. This affects you
 
 ### Sonner toasts
 
-- Toasts shown by `SonnerHost` can now be swiped away, including ones with an indefinite duration. `SonnerProvider.showMessage` and `showError` have no option to turn this off. For a toast that cannot be swiped, show it on your host state with `dismissible = false`: `hostState.showSonner(SonnerEvent(message = "Uploading", dismissible = false))`. If you build a `SonnerVisualsImpl` yourself, set `dismissible = false` there.
+- Users can now swipe away toasts shown by `SonnerHost`, including toasts with an indefinite duration. `SonnerProvider.showMessage` and `showError` have no option to turn this off. To show a toast that cannot be swiped away, use your host state with `dismissible = false`, for example `hostState.showSonner(SonnerEvent(message = "Uploading", dismissible = false))`. If you build a `SonnerVisualsImpl` yourself, set `dismissible = false` there.
 - `Success` toasts are now solid green with white content.
 - `Loading` toasts now show a spinner.
 - `SonnerEvent` has a new optional `dismissOn: Job?`. Existing code needs no change.
 
 ### Charts
 
-**Source change.** `LineChart` and `AreaChart` have a new `showPoints` parameter before `animate`. If you pass arguments by position, switch to named arguments. Otherwise a value meant for `animate` can end up in `showPoints`.
+**Source change.** `LineChart` and `AreaChart` have a new `showPoints` parameter before `animate`. If you pass arguments by position, switch to named arguments. Otherwise, a value meant for `animate` lands in `showPoints`.
 
 **Behavior changes.**
 
-- The y-axis now uses round steps (1, 2 or 5 times a power of ten). The axis range and number of ticks can differ from before, and `yTickCount` is only a target. A `yDomain` you set is still used exactly.
-- When x-axis labels are too wide to fit, charts now draw only some of them and keep them inside the plot. 0.4.1 drew every label. To show more, shorten them with `xLabelFormatter`, or use `scrollable = true` with a larger `minColumnWidth`.
+- The y-axis now uses round steps (1, 2 or 5 times a power of ten). The range and number of ticks can differ from 0.4.1, and `yTickCount` is only a target. A `yDomain` you set is still used exactly.
+- If x-axis labels are too wide to fit, charts now draw only some of them and keep them inside the plot. 0.4.1 drew every label. To show more labels, shorten them with `xLabelFormatter`, or set `scrollable = true` with a larger `minColumnWidth`.
 - With the default `yLabelFormatter`, tooltips and bar value labels now show full values (`1234`) instead of short ones (`1.2K`). A custom formatter applies to the axis, tooltips and value labels.
 - Tapping a column now keeps its tooltip open until you tap it again.
 - Tooltips now work in scrollable charts. Long-press and drag to move across columns. To keep tooltips off, pass `showTooltip = false`.
 - When data changes, values now animate from old to new instead of replaying the intro. Pass `animate = false` to turn animation off.
-- Smooth lines use a different curve that never goes past your data points.
+- Smooth lines use a new curve that never goes beyond your data points.
 - Bars are rounded only at the end away from zero, and other columns are dimmed while one is selected.
 - The screen reader description now gives the minimum, maximum and latest value of each series. Update UI tests that match the old text.
 
 ### Other behavior changes
 
 - The focus ring now shows only for keyboard focus. This applies to `komoClickable`, `komoToggleable`, `komoSelectable`, and the field borders of `ComboBox`, `Select`, `DatePicker` and `DateRangePicker`.
-- In a multi-line `Input`, the placeholder now sits on the first line.
+- In a multi-line `Input`, the placeholder now appears on the first line.
 
 ### New in 0.5.0
 
@@ -249,7 +251,7 @@ The content of `Tabs` now slides when the selected tab changes. This affects you
 
 ## From shadcn-ui-kmp
 
-KomoUI (`io.github.derangga:komoui`) is the rebranded continuation of `shadcn-ui-kmp`. The old artifact `io.github.derangga:shadcn-ui-kmp:0.2.2` is end-of-life and gets no more releases. The MIT license, technical scope and design language are unchanged. These steps move a `0.2.x` project to KomoUI 0.3.0. Then continue with [0.4.1 to 0.5.0](#041-to-050).
+KomoUI (`io.github.derangga:komoui`) is the new name of `shadcn-ui-kmp`. The old artifact `io.github.derangga:shadcn-ui-kmp:0.2.2` is end-of-life and gets no more releases. The MIT license, technical scope and design language are unchanged. These steps move a `0.2.x` project to KomoUI 0.3.0. After that, continue with [0.4.1 to 0.5.0](#041-to-050).
 
 ### Coordinate
 
@@ -270,7 +272,7 @@ KomoUI (`io.github.derangga:komoui`) is the rebranded continuation of `shadcn-ui
 | `com.shadcn.ui.utils.*` | `com.komoui.utils.*` |
 | `com.shadcn.ui.kmp.*` | `com.komoui.kmp.*` |
 
-A bulk find and replace of `com.shadcn.ui` with `com.komoui` covers all imports. From KomoUI 0.4.0 the toast package is `com.komoui.components.sonner`, so rename `sooner` to `sonner` when you move to 0.4.0 or newer.
+To update every import, replace `com.shadcn.ui` with `com.komoui` across your project. Since KomoUI 0.4.0, the toast package is `com.komoui.components.sonner`. When you move to 0.4.0 or newer, rename `sooner` to `sonner`.
 
 ### API renames
 

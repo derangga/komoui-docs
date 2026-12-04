@@ -81,11 +81,13 @@ In an Android-only app, put the `implementation` line in the app module's `depen
 
 #### Extra dependencies
 
-Declare these yourself when your code uses their types. KomoUI no longer brings them in.
+KomoUI no longer includes the three libraries below. If your code uses one of them, add it to your project yourself.
 
-- `org.jetbrains.compose.material:material-icons-extended:1.7.3` for Material icons (`Icons.Default.*`). The icons in these docs come from it.
-- `org.jetbrains.compose.components:components-resources:1.13.0`, only if you use Compose resources.
-- `org.jetbrains.compose.ui:ui-tooling-preview:1.13.0`, only if you use `@Preview`.
+- `org.jetbrains.compose.material:material-icons-extended:1.7.3` provides Material icons, such as `Icons.Default.*`. The icons in these docs come from this library.
+- `org.jetbrains.compose.components:components-resources:1.13.0` provides Compose resources. Add it only if you use them.
+- `org.jetbrains.compose.ui:ui-tooling-preview:1.13.0` provides `@Preview`. Add it only if you use that annotation.
+
+For example, to add Material icons:
 
 ```kotlin
 commonMain.dependencies {
