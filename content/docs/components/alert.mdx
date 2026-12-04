@@ -10,19 +10,23 @@ description: Displays a short, important message in Compose Multiplatform, with 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="alert" variant="default" />
+<Preview name="alert" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="alert/default"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.komoui.components.Alert
 
 @Composable
 fun Example() {
     Alert(
+        modifier = Modifier.width(350.dp),
         title = { Text("Heads up!") },
         description = { Text("You can add components to your app using the CLI.") },
     )
@@ -40,20 +44,24 @@ Use `AlertVariant.Destructive` to signal an error or a dangerous action. The bor
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="alert" variant="destructive" />
+<Preview name="alert" variant="destructive" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="alert/destructive"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.komoui.components.Alert
 import com.komoui.components.AlertVariant
 
 @Composable
 fun Example() {
     Alert(
+        modifier = Modifier.width(350.dp),
         variant = AlertVariant.Destructive,
         title = { Text("Error") },
         description = { Text("Your session has expired. Please log in again.") },
@@ -74,22 +82,26 @@ Icons in these examples come from `material-icons-extended`. See [Installation](
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="alert" variant="with-icon" />
+<Preview name="alert" variant="with-icon" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="alert/with-icon"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.komoui.components.Alert
 
 @Composable
 fun Example() {
     Alert(
+        modifier = Modifier.width(350.dp),
         icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
         title = { Text("Tip") },
         description = { Text("This is a helpful tip for using the application effectively.") },
@@ -108,25 +120,28 @@ Override any color token by calling `AlertDefaults.colors().copy(...)`. Use this
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="alert" variant="custom-color" />
+<Preview name="alert" variant="custom-color" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="alert/custom-color"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.komoui.components.Alert
 import com.komoui.components.AlertDefaults
 
 @Composable
 fun Example() {
     Alert(
+        modifier = Modifier.width(350.dp),
         icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = Color.White) },
         title = { Text("Information") },
         description = { Text("This is helpful information you need to know.") },

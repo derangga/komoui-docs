@@ -23,6 +23,8 @@ kotlin {
             implementation("org.jetbrains.compose.ui:ui:1.13.0")
             implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation("io.github.derangga:komoui:0.5.0")
+            // The card and carousel examples use AsyncImage; komoui exposes Coil at runtime only.
+            implementation("io.coil-kt.coil3:coil-compose:3.6.3")
         }
     }
 }

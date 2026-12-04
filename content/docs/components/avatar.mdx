@@ -10,12 +10,12 @@ description: A circular image element backed by Coil3 with automatic fallback te
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="avatar" variant="default" />
+<Preview name="avatar" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="avatar/default"
 import androidx.compose.runtime.Composable
 import com.komoui.components.Avatar
 
@@ -40,12 +40,12 @@ Pass `model = null` to always show the initials placeholder. Useful for users wh
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="avatar" variant="with-text-fallback" />
+<Preview name="avatar" variant="with-text-fallback" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="avatar/with-text-fallback"
 import androidx.compose.runtime.Composable
 import com.komoui.components.Avatar
 
@@ -69,21 +69,25 @@ Use `size` to scale the avatar. The fallback text size scales proportionally at 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="avatar" variant="custom-size" />
+<Preview name="avatar" variant="custom-size" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="avatar/custom-size"
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.komoui.components.Avatar
 
 @Composable
 fun Example() {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Avatar(model = null, fallbackText = "SM", size = 32.dp)
         Avatar(model = null, fallbackText = "MD")
         Avatar(model = null, fallbackText = "LG", size = 56.dp)
@@ -102,12 +106,12 @@ Supply `loadingContent` to replace the default fallback-text placeholder shown w
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="avatar" variant="with-loading" assetExtension=".gif" />
+<Preview name="avatar" variant="with-loading" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="avatar/with-loading"
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -141,12 +145,12 @@ Icons in these examples come from `material-icons-extended`. See [Installation](
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="avatar" variant="with-custom-fallback" />
+<Preview name="avatar" variant="with-custom-fallback" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="avatar/with-custom-fallback"
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BrokenImage

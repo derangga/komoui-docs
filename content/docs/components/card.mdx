@@ -10,16 +10,15 @@ description: A bordered, shadowed surface with composable slots for header, titl
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="card" variant="default" />
+<Preview name="card" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="card/default"
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,7 +32,7 @@ import com.komoui.components.CardTitle
 
 @Composable
 fun Example() {
-    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+    Card(modifier = Modifier.width(350.dp)) {
         CardHeader {
             CardTitle { Text("Card title") }
             CardDescription { Text("Card description") }
@@ -61,24 +60,24 @@ Pass any composable directly inside `Card` without using the slot helpers. Coil3
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="card" variant="with-background-image" />
+<Preview name="card" variant="with-background-image" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="card/with-background-image"
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import androidx.compose.runtime.Composable
 import com.komoui.components.Card
 
 @Composable
 fun Example() {
     Card {
         AsyncImage(
-            model = "https://heroui.com/images/hero-card.jpeg",
+            model = "https://picsum.photos/seed/card/400/400",
             contentDescription = null,
             modifier = Modifier.size(200.dp),
         )
@@ -97,14 +96,14 @@ fun Example() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="card" variant="custom-radius" />
+<Preview name="card" variant="custom-radius" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
-import androidx.compose.foundation.layout.fillMaxWidth
+```kotlin example="card/custom-radius"
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -117,13 +116,13 @@ import com.komoui.components.CardTitle
 @Composable
 fun Example() {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        modifier = Modifier.width(350.dp),
         radius = 4.dp,
     ) {
         CardHeader {
             CardTitle { Text("Sharp corners") }
         }
-        CardContent {
+        CardContent(modifier = Modifier.padding(bottom = 16.dp)) {
             Text("This card uses a 4 dp corner radius.")
         }
     }
@@ -141,14 +140,14 @@ Pass a `List<BoxShadow>` to `shadow` to adjust depth or remove the shadow entire
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="card" variant="custom-shadow" />
+<Preview name="card" variant="custom-shadow" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
-import androidx.compose.foundation.layout.fillMaxWidth
+```kotlin example="card/custom-shadow"
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -163,13 +162,13 @@ import com.komoui.themes.styles
 @Composable
 fun Example() {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        modifier = Modifier.width(350.dp),
         shadow = MaterialTheme.styles.shadowMd(),
     ) {
         CardHeader {
             CardTitle { Text("Deeper shadow") }
         }
-        CardContent {
+        CardContent(modifier = Modifier.padding(bottom = 16.dp)) {
             Text("This card uses the shadowMd preset.")
         }
     }
@@ -189,34 +188,34 @@ fun Example() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="card" variant="centered" />
+<Preview name="card" variant="centered" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+```kotlin example="card/centered"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.komoui.components.Button
 import com.komoui.components.Card
 import com.komoui.components.CardDescription
 import com.komoui.components.CardFooter
 import com.komoui.components.CardHeader
 import com.komoui.components.CardTitle
-import com.komoui.components.Button
 
 @Composable
 fun Example() {
-    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+    Card(modifier = Modifier.width(350.dp)) {
         CardHeader(horizontalAlignment = Alignment.CenterHorizontally) {
             CardTitle { Text("Centered title") }
             CardDescription { Text("Subtitle text") }
         }
-        CardFooter(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+        CardFooter(horizontalArrangement = Arrangement.Center) {
             Button(onClick = {}) { Text("Action") }
         }
     }

@@ -10,18 +10,18 @@ description: A swipeable pager-based carousel with horizontal and vertical orien
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="carousel" variant="default" assetExtension=".gif" />
+<Preview name="carousel" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="carousel/default"
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.komoui.components.Card
@@ -37,14 +37,15 @@ private val images = listOf(
 fun Example() {
     Carousel(
         itemCount = images.size,
-        modifier = Modifier.fillMaxWidth(),
+        containerModifier = Modifier.width(350.dp),
         showIndicator = true,
     ) { position ->
         Card {
             AsyncImage(
                 model = images[position],
                 contentDescription = null,
-                modifier = Modifier.height(200.dp),
+                modifier = Modifier.fillMaxWidth().height(200.dp),
+                contentScale = ContentScale.Crop,
             )
         }
     }
@@ -62,17 +63,18 @@ Set `autoScroll = true` to advance pages automatically. Use `autoScrollDelayMill
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="carousel" variant="auto-scroll" assetExtension=".gif" />
+<Preview name="carousel" variant="auto-scroll" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="carousel/auto-scroll"
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.komoui.components.Card
@@ -88,7 +90,7 @@ private val images = listOf(
 fun Example() {
     Carousel(
         itemCount = images.size,
-        modifier = Modifier.fillMaxWidth(),
+        containerModifier = Modifier.width(350.dp),
         showIndicator = true,
         autoScroll = true,
         autoScrollDelayMillis = 2000L,
@@ -97,7 +99,8 @@ fun Example() {
             AsyncImage(
                 model = images[position],
                 contentDescription = null,
-                modifier = Modifier.height(200.dp),
+                modifier = Modifier.fillMaxWidth().height(200.dp),
+                contentScale = ContentScale.Crop,
             )
         }
     }
@@ -115,18 +118,19 @@ Use `pageSize = PageSize.Fixed(...)` to show partial adjacent pages and hint at 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="carousel" variant="customize-width" assetExtension=".gif" />
+<Preview name="carousel" variant="customize-width" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="carousel/customize-width"
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PageSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.komoui.components.Card
@@ -142,16 +146,17 @@ private val images = listOf(
 fun Example() {
     Carousel(
         itemCount = images.size,
-        modifier = Modifier.fillMaxWidth(),
+        containerModifier = Modifier.width(350.dp),
         showIndicator = true,
-        pageSize = PageSize.Fixed(280.dp),
+        pageSize = PageSize.Fixed(220.dp),
         itemSpacing = 12.dp,
     ) { position ->
         Card {
             AsyncImage(
                 model = images[position],
                 contentDescription = null,
-                modifier = Modifier.height(160.dp),
+                modifier = Modifier.fillMaxWidth().height(160.dp),
+                contentScale = ContentScale.Crop,
             )
         }
     }

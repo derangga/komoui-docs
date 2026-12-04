@@ -10,14 +10,17 @@ description: A vertically stacked set of collapsible items for Compose Multiplat
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="accordion" variant="default" />
+<Preview name="accordion" variant="default" live height={390} />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="accordion/default"
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.komoui.components.Accordion
 import com.komoui.components.AccordionItemData
 
@@ -41,7 +44,7 @@ fun Example() {
         ),
     )
 
-    Accordion(items = items)
+    Accordion(items = items, modifier = Modifier.width(350.dp))
 }
 ```
 
