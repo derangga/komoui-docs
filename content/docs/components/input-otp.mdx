@@ -10,12 +10,12 @@ description: Accessible one-time password input that renders individual characte
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input-otp" variant="default" />
+<Preview name="input-otp" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input-otp/default"
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,12 +45,12 @@ Pass a `Set<Int>` of zero-based slot indices to `separatorIndices`. A separator 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input-otp" variant="with-separator" />
+<Preview name="input-otp" variant="with-separator" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input-otp/with-separator"
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,12 +83,12 @@ Use `length` to control how many slots are displayed. Input beyond that length i
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input-otp" variant="custom-length" />
+<Preview name="input-otp" variant="custom-length" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input-otp/custom-length"
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -119,12 +119,12 @@ Set `isError = true` to highlight all slot borders with the theme's `destructive
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input-otp" variant="error" />
+<Preview name="input-otp" variant="error" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input-otp/error"
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -177,12 +177,12 @@ Set `enabled = false` to prevent all interaction. The entire row is rendered at 
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="input-otp" variant="disabled" />
+<Preview name="input-otp" variant="disabled" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="input-otp/disabled"
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

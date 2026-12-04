@@ -10,15 +10,14 @@ description: A radio group for Compose Multiplatform where only one option can b
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="radio-group" variant="default" />
+<Preview name="radio-group" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="radio-group/default"
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +37,7 @@ import com.komoui.components.RadioGroup
 fun Example() {
     var selectedOption by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column {
         Text(
             text = "Select an option:",
             style = MaterialTheme.typography.bodyLarge,
@@ -78,15 +73,14 @@ Set `orientation = LayoutOrientation.Horizontal` to arrange the radio buttons in
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="radio-group" variant="horizontal" />
+<Preview name="radio-group" variant="horizontal" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="radio-group/horizontal"
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -106,13 +100,9 @@ import com.komoui.components.RadioGroup
 fun Example() {
     var selectedOption by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
-    ) {
+    Column {
         Text(
-            text = "Select a category:",
+            text = "Select a plan:",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -121,9 +111,9 @@ fun Example() {
             onValueChange = { selectedOption = it },
             orientation = LayoutOrientation.Horizontal
         ) {
-            RadioButtonWithLabel(value = "radio-1", label = "Category 1")
-            RadioButtonWithLabel(value = "radio-2", label = "Category 2")
-            RadioButtonWithLabel(value = "radio-3", label = "Category 3")
+            RadioButtonWithLabel(value = "free", label = "Free")
+            RadioButtonWithLabel(value = "pro", label = "Pro")
+            RadioButtonWithLabel(value = "team", label = "Team")
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(

@@ -10,16 +10,15 @@ Pass a `Float` in the range `0.0` to `1.0` to `progress`. Values outside this ra
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="progress" variant="default" assetExtension=".gif" />
+<Preview name="progress" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="progress/default"
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,9 +44,7 @@ fun Example() {
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+        modifier = Modifier.width(350.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

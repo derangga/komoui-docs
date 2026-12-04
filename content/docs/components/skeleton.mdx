@@ -10,20 +10,19 @@ description: A skeleton placeholder for Compose Multiplatform that shows a loadi
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="skeleton" variant="default" assetExtension=".gif" />
+<Preview name="skeleton" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="skeleton/default"
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,32 +32,26 @@ import com.komoui.components.Skeleton
 
 @Composable
 fun Example() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+    Row(
+        modifier = Modifier.width(350.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        Skeleton(
+            modifier = Modifier.size(64.dp),
+            shape = CircleShape
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Skeleton(
-                modifier = Modifier.size(64.dp),
-                shape = CircleShape
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(20.dp)
             )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Skeleton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(20.dp)
-                )
-                Skeleton(
-                    modifier = Modifier
-                        .fillMaxWidth(0.7f)
-                        .height(20.dp)
-                )
-            }
+            Skeleton(
+                modifier = Modifier
+                    .fillMaxWidth(0.7f)
+                    .height(20.dp)
+            )
         }
     }
 }

@@ -74,30 +74,33 @@ ObserveAsEvent(
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="sonner" variant="default" assetExtension=".gif" />
+<Preview name="sonner" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="sonner/default"
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.komoui.components.Button
-import com.komoui.components.sonner.SonnerAction
+import com.komoui.components.sonner.SonnerHost
 import com.komoui.components.sonner.SonnerProvider
+import com.komoui.components.sonner.rememberSonnerHostState
+import kotlinx.coroutines.launch
 
 @Composable
-fun ExamplePage() {
-    var showDropdown by remember { mutableStateOf(false) }
+fun Example() {
+    val sonnerHostState = rememberSonnerHostState()
     val scope = rememberCoroutineScope()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(start = 16.dp, end = 16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Button(
+            modifier = Modifier.align(Alignment.Center),
             onClick = {
                 scope.launch {
                     SonnerProvider.showMessage(
@@ -109,6 +112,10 @@ fun ExamplePage() {
         ) {
             Text("Open snackbar")
         }
+        SonnerHost(
+            hostState = sonnerHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 ```
@@ -122,30 +129,33 @@ fun ExamplePage() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="sonner" variant="destructive" assetExtension=".gif" />
+<Preview name="sonner" variant="destructive" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="sonner/destructive"
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.komoui.components.Button
-import com.komoui.components.sonner.SonnerAction
+import com.komoui.components.sonner.SonnerHost
 import com.komoui.components.sonner.SonnerProvider
+import com.komoui.components.sonner.rememberSonnerHostState
+import kotlinx.coroutines.launch
 
 @Composable
-fun ExamplePage() {
-    val context = LocalContext.current
+fun Example() {
+    val sonnerHostState = rememberSonnerHostState()
     val scope = rememberCoroutineScope()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(start = 16.dp, end = 16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Button(
+            modifier = Modifier.align(Alignment.Center),
             onClick = {
                 scope.launch {
                     SonnerProvider.showError(
@@ -158,6 +168,10 @@ fun ExamplePage() {
         ) {
             Text("Open snackbar")
         }
+        SonnerHost(
+            hostState = sonnerHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 ```
@@ -171,44 +185,67 @@ fun ExamplePage() {
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="sonner" variant="with-action" assetExtension=".gif" />
+<Preview name="sonner" variant="with-action" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="sonner/with-action"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.komoui.components.Button
 import com.komoui.components.sonner.SonnerAction
+import com.komoui.components.sonner.SonnerHost
 import com.komoui.components.sonner.SonnerProvider
+import com.komoui.components.sonner.rememberSonnerHostState
+import kotlinx.coroutines.launch
 
 @Composable
-fun ExamplePage() {
-    val context = LocalContext.current
+fun Example() {
+    val sonnerHostState = rememberSonnerHostState()
     val scope = rememberCoroutineScope()
+    var actionClicked by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(start = 16.dp, end = 16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Button(
-            onClick = {
-                scope.launch {
-                    SonnerProvider.showMessage(
-                        "This is a snackbar",
-                        "Something important just happened.",
-                        action = SonnerAction("Action") {
-                            Toast.makeText(context, "Action clicked", Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                }
-            }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Open snackbar with action")
+            Button(
+                onClick = {
+                    actionClicked = false
+                    scope.launch {
+                        SonnerProvider.showMessage(
+                            "This is a snackbar",
+                            "Something important just happened.",
+                            action = SonnerAction("Action") {
+                                actionClicked = true
+                            }
+                        )
+                    }
+                }
+            ) {
+                Text("Open snackbar with action")
+            }
+            if (actionClicked) Text("Action clicked")
         }
+        SonnerHost(
+            hostState = sonnerHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 ```

@@ -10,15 +10,14 @@ description: A slider for Compose Multiplatform that lets users select a value f
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
-<Preview name="slider" variant="default" assetExtension=".gif" />
+<Preview name="slider" variant="default" live />
 </Tab>
 
 <Tab value="Code">
 
-```kotlin
+```kotlin example="slider/default"
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,9 +36,7 @@ fun Example() {
     var sliderValue by remember { mutableFloatStateOf(0f) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+        modifier = Modifier.width(350.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Slider(
