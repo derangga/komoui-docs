@@ -126,3 +126,14 @@ test("ignores markup shown inside a code block", () => {
   const source = '````mdx\n<Preview name="no" variant="file" live />\n```kotlin example="no/file"\n```\n````\n';
   expect(run(source)).toMatchObject({ output: source, stale: [], problems: [] });
 });
+
+test("showcase examples need no MDX block, but still need their package line", () => {
+  const root = fixture({
+    [`${EXAMPLES}/showcase/payout.kt`]: "package examples.showcase.payout\n\nfun Example() {}\n",
+    [`${EXAMPLES}/showcase/bad.kt`]: "fun Example() {}\n",
+    [PAGE]: "",
+  });
+  expect(sync({ root, check: true }).problems).toEqual([
+    `${EXAMPLES}/showcase/bad.kt: first line must be "package examples.showcase.bad"`,
+  ]);
+});

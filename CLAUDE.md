@@ -26,6 +26,7 @@ Use the `write-compose-docs` skill for component pages. It has the MDX template,
 - The preview host centers the example with 16 dp padding, so don't add a wrapper just for layout. A full-size `Column` still needs `verticalArrangement = Arrangement.Center`, or its content sits at the top.
 - The preview box is 350 px tall and clips. Set `height={...}` on `<Preview>` when the example, including its expanded state, is taller.
 - A fence with `example="<page>/<variant>"` is generated from that file. Edit the `.kt` file, then run `bun run sync`. Don't edit the block.
+- The homepage wall shows screenshots of the examples listed in `src/components/home/tiles.ts`, committed in `public/home/tiles/`. After changing one of them, run `bun run previews` and then `bun run tiles`, which uses your installed Chrome. Examples in `showcase/` exist only for the wall and need no MDX block.
 - `bun run previews` compiles the examples into `public/previews/`. It needs a JDK: `JAVA_HOME`, or Android Studio's bundled one in `~/Applications`. Without it, `bun run dev` shows a failure message instead of the preview.
 
 ## Verify

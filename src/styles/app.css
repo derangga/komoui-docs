@@ -215,3 +215,191 @@
   margin: 0;
   vertical-align: middle;
 }
+
+/* Homepage wall: tilted columns of tile screenshots that scroll forever. */
+.wall-hero {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gap: 12px;
+}
+
+.wall {
+  position: absolute;
+  inset: 300px -70px -120px;
+  display: flex;
+  gap: var(--gap);
+  /* Opacity only: a transform keyframe would override the tilt while it plays. */
+  animation: hero-fade 900ms ease both;
+}
+
+@media (min-width: 1024px) {
+  .wall-hero {
+    --gap: 22px;
+  }
+  .wall {
+    inset: -30% -18% -30% 26%;
+    transform: perspective(2200px) rotateX(18deg) rotateY(-12deg) rotate(6deg);
+    transform-origin: 50% 40%;
+  }
+}
+
+.wall-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  animation: wall-up var(--d) linear infinite;
+}
+
+.wall-col[data-down] {
+  animation-name: wall-down;
+}
+
+/* Each column holds its tiles twice; moving by half (plus half a gap) lands on an identical frame. */
+@keyframes wall-up {
+  to {
+    transform: translateY(calc(-50% - var(--gap) / 2));
+  }
+}
+
+@keyframes wall-down {
+  from {
+    transform: translateY(calc(-50% - var(--gap) / 2));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.wall[data-paused] .wall-col,
+.wall-col:focus-within {
+  animation-play-state: paused;
+}
+
+.wall-tile {
+  position: relative;
+  flex: none;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  background-color: var(--background);
+  background-image: var(--light);
+  background-size: cover;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 12px 32px -12px rgb(0 0 0 / 0.2);
+  cursor: zoom-in;
+  transition: transform 200ms var(--ease-out);
+}
+
+.dark .wall-tile {
+  background-image: var(--dark);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 20px 50px -10px rgb(0 0 0 / 0.8);
+}
+
+/* The hover ring fades on a pseudo-element, so the shadow itself never repaints. */
+.wall-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--foreground);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.wall-tile:focus-visible {
+  outline: none;
+}
+
+.wall-tile:focus-visible::after {
+  opacity: 1;
+}
+
+.wall-tile:active {
+  transform: scale(0.98);
+  transition-duration: 120ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wall-col:has(.wall-tile:hover) {
+    animation-play-state: paused;
+  }
+  .wall-tile:hover {
+    transform: scale(1.03);
+  }
+  .wall-tile:hover::after {
+    opacity: 1;
+  }
+}
+
+.wall-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--background) 0,
+    var(--background) 240px,
+    color-mix(in oklch, var(--background) 94%, transparent) 400px,
+    color-mix(in oklch, var(--background) 80%, transparent) 540px,
+    color-mix(in oklch, var(--background) 8%, transparent) 680px,
+    var(--background) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .wall-shade {
+    background:
+      linear-gradient(
+        90deg,
+        var(--background) 0%,
+        color-mix(in oklch, var(--background) 95%, transparent) 30%,
+        color-mix(in oklch, var(--background) 35%, transparent) 48%,
+        transparent 60%
+      ),
+      linear-gradient(180deg, var(--background) 0, transparent 120px, transparent 80%, var(--background) 100%);
+  }
+}
+
+/* First-load entrance: --rise and --delay are set per element. */
+.hero-in {
+  animation: hero-in var(--dur, 500ms) var(--ease-out) var(--delay, 0ms) both;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 0));
+  }
+}
+
+.hero-arrow {
+  display: inline-block;
+  transition: transform 150ms var(--ease-out);
+}
+
+a:is(:hover, :focus-visible) > .hero-arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-col {
+    animation: none;
+  }
+  .hero-in {
+    animation-name: hero-fade;
+  }
+  .wall-tile,
+  .wall-tile:hover,
+  .wall-tile:active {
+    transform: none;
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}

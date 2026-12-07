@@ -125,7 +125,8 @@ export function sync({ root, check }: { root: string; check: boolean }) {
   for (const [id, code] of examples) {
     const path = `${EXAMPLES_DIR}/${id}.kt`;
     if (code === null) problems.push(`${path}: first line must be "${packageLine(id)}"`);
-    if (!used.has(id)) problems.push(`${path}: no MDX block uses this file (example="${id}")`);
+    // Homepage tiles live in showcase/ and are shown as screenshots, not MDX blocks.
+    if (!used.has(id) && !id.startsWith("showcase/")) problems.push(`${path}: no MDX block uses this file (example="${id}")`);
   }
   return { problems, written };
 }

@@ -10,7 +10,8 @@
     "build": "bun scripts/sync-examples.ts --check && vite build",
     "preview": "vite preview",
     "test": "bun test scripts",
-    "deploy": "bun run previews && bun run build && wrangler deploy"
+    "deploy": "bun run previews && bun run build && wrangler deploy",
+    "tiles": "bun scripts/capture-tiles.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",
@@ -38,6 +39,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "playwright": "^1.65.2",
     "typescript": "~5.8.3",
     "vite": "^8.0.0"
   }

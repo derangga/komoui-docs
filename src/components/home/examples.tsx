@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, Copy } from "lucide-react";
@@ -31,7 +31,7 @@ fun MyButton() {
 }`,
 };
 
-export const Examples = forwardRef<HTMLElement>(function Examples(_, ref) {
+export function Examples() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   function copyToClipboard(text: string, id: string) {
@@ -41,7 +41,7 @@ export const Examples = forwardRef<HTMLElement>(function Examples(_, ref) {
   }
 
   return (
-    <section id="examples" ref={ref} className="py-20 min-h-[calc(100vh-4rem)]">
+    <section id="examples" className="py-20 min-h-[calc(100vh-4rem)]">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
@@ -117,4 +117,4 @@ export const Examples = forwardRef<HTMLElement>(function Examples(_, ref) {
       </div>
     </section>
   );
-});
+}
