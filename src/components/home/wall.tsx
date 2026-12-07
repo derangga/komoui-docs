@@ -134,6 +134,8 @@ export function Wall() {
         ))}
       </div>
       <div className="wall-shade" />
+      {/* Tiles under the shaded copy are barely visible, so this keeps them from reacting to the pointer. */}
+      <div className="absolute inset-y-0 left-0 hidden w-[45%] lg:block" />
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
