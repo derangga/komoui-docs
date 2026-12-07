@@ -3,7 +3,7 @@ import { HomeLayout } from "fumadocs-ui/layouts/home";
 import { baseOptions } from "@/lib/layout.shared";
 import { Wall } from "@/components/home/wall";
 import { Compare } from "@/components/home/compare";
-import { Explore } from "@/components/home/explore";
+import { ThemePlayground } from "@/components/home/theme-playground";
 import { homeMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -19,7 +19,7 @@ function HomePage() {
         <Wall />
         <div className="container mx-auto overflow-hidden">
           <Compare />
-          <Explore />
+          <ThemePlayground />
         </div>
       </main>
     </HomeLayout>
