@@ -147,7 +147,8 @@ export function Compare() {
               <CodeHighlight
                 code={lineAt(code, pair.row)}
                 lang={lang}
-                className="min-w-0 overflow-x-auto font-mono text-[13px] [&_pre]:!bg-transparent"
+                // Wrap, so no line needs a scroll box. The second class reaches Shiki's <pre>.
+                className="min-w-0 whitespace-pre-wrap font-mono text-[13px] [overflow-wrap:anywhere] [&_pre]:!bg-transparent [&_pre]:whitespace-pre-wrap [&_.line]:!px-0"
               />
             </div>
           ))}
