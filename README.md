@@ -2,8 +2,8 @@
 This is the documentation website for [KomoUI](https://github.com/derangga/komoui), a Compose Multiplatform UI library for Android, iOS, desktop and web.
 
 ## Development
-- You must have node.js with version 20 or higher
-- Install bun
+- With [Nix](https://determinate.systems/) and flakes, `nix develop` gives you the JDK, Bun and Node that CI uses (add `-c fish` or `-c zsh` to keep your shell)
+- Without Nix, install Node.js 20 or higher, Bun and a JDK
 - Clone the repository
 - Install the dependencies `bun install`
 - Run the project `bun run dev`

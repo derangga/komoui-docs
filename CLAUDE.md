@@ -27,7 +27,7 @@ Use the `write-compose-docs` skill for component pages. It has the MDX template,
 - The preview box is 350 px tall and clips. Set `height={...}` on `<Preview>` when the example, including its expanded state, is taller.
 - A fence with `example="<page>/<variant>"` is generated from that file. Edit the `.kt` file, then run `bun run sync`. Don't edit the block.
 - The homepage wall shows screenshots of the examples listed in `src/components/home/tiles.ts`, committed in `public/home/tiles/`. After changing one of them, run `bun run previews` and then `bun run tiles`, which uses your installed Chrome. Examples in `showcase/` exist only for the wall and need no MDX block.
-- `bun run previews` compiles the examples into `public/previews/`. It needs a JDK: `JAVA_HOME`, or Android Studio's bundled one in `~/Applications`. Without it, `bun run dev` shows a failure message instead of the preview.
+- `bun run previews` compiles the examples into `public/previews/`. It needs a JDK: `JAVA_HOME` (set inside `nix develop`, which `flake.nix` defines), or Android Studio's bundled one in `~/Applications`. Without it, `bun run dev` shows a failure message instead of the preview.
 
 ## Verify
 
@@ -43,4 +43,4 @@ There is no linter. `bun run build` needs no JDK and does not compile Kotlin; ru
 
 - URLs are indexed by Google. Don't rename or move content files without adding a 301 in `public/_redirects`.
 - Don't edit `src/routeTree.gen.ts`; it is generated.
-- Deploy only with `bun run deploy`, from a full git clone: it builds the previews first, and sitemap `lastmod` dates come from git history. A bare `wrangler deploy` publishes missing or stale previews.
+- Deploy only with `bun run deploy`, from a full git clone: it builds the previews first, and sitemap `lastmod` dates come from git history. A bare `wrangler deploy` publishes missing or stale previews. CI is the exception: `.github/workflows/ci.yml` runs the same steps one by one and restores `public/previews` from a cache keyed on its inputs.
