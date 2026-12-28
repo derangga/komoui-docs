@@ -23,11 +23,9 @@ fun Example() {
         required = true,
         modifier = Modifier.width(300.dp),
     ) {
-        // Field does not pass the error to the control, so set isError here too.
         Input(
             value = email,
             onValueChange = { email = it },
-            isError = invalid,
         )
     }
 }

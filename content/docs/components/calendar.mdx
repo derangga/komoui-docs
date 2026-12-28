@@ -168,6 +168,8 @@ fun Example() {
 
 Pass `CalendarSelectionMode.Range` to enable range selection. The first tap sets the start date, the second tap sets the end date and fires `onRangeSelected`. Tapping again after a complete range resets and starts a new selection. If the second tap is before the first, the dates are automatically swapped.
 
+From 0.6.0, a range calendar shows two months when it has at least 536 dp of width, and one month otherwise. `month`, `initialMonth` and `onMonthChange` then refer to the first of the two. To keep one month, pass `Modifier.widthIn(max = 300.dp)`. Do not put a range calendar in a parent that uses `IntrinsicSize`, such as `DropdownMenu`: it crashes.
+
 <Tabs items={["Preview","Code"]}>
 
 <Tab value="Preview">
@@ -281,6 +283,26 @@ fun Example() {
 }
 ```
 
+## First day of the week
+
+Weeks start on Sunday. Pass `firstDayOfWeek` to change that. Added in 0.6.0.
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.komoui.components.Calendar
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+
+@Composable
+fun MondayCalendar(selected: LocalDate?, onSelected: (LocalDate) -> Unit) {
+    Calendar(
+        selectedDate = selected,
+        onDateSelected = onSelected,
+        firstDayOfWeek = DayOfWeek.MONDAY,
+    )
+}
+```
+
 ## Disabled calendar
 
 Set `enabled = false` to disable the whole calendar. The navigation arrows, month and year chips and every day cell stop responding, and the calendar is drawn at 50% opacity. Both `Calendar` overloads accept it.
@@ -363,6 +385,7 @@ Single-date selection overload. Internally wraps `selectedDate` + `onDateSelecte
 | `enabled` | `Boolean` | `true` | When `false`, navigation and day cells ignore input and the calendar is drawn at 50% opacity. |
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which dates are clickable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens for the calendar. |
+| `firstDayOfWeek` | `DayOfWeek` | `DayOfWeek.SUNDAY` | The day each week row starts on. |
 
 ### Calendar (selectionMode overload)
 
@@ -378,6 +401,7 @@ Full overload used for both single and range selection.
 | `enabled` | `Boolean` | `true` | When `false`, navigation and day cells ignore input and the calendar is drawn at 50% opacity. |
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which dates are clickable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens for the calendar. |
+| `firstDayOfWeek` | `DayOfWeek` | `DayOfWeek.SUNDAY` | The day each week row starts on. |
 
 ### DateSelectionMode
 

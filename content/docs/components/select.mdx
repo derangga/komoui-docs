@@ -77,6 +77,8 @@ fun Example() {
 | `isError`          | `Boolean`                | `false`              | When true, the trigger border uses `colors.errorBorder`, and `supportingText` uses `colors.errorSupportingText`. |
 | `supportingText`   | `String?`                | `null`               | Text shown below the trigger.                                                                   |
 | `colors`           | `FieldColors`            | `KomoFieldDefaults.colors()` | Colors of the trigger. See [`FieldColors`](#fieldcolors).                              |
+| `optionEnabled`    | `(T) -> Boolean`         | `{ true }`           | A disabled option is dimmed and skipped by the arrow keys. |
+| `optionGroup`      | `(T) -> String?`         | `{ null }`           | Heading an option is listed under. Options without a group come first. |
 
 ### `Select` (String overload)
 
@@ -93,6 +95,8 @@ Convenience overload for `List<String>`, identical to the generic overload but w
 | `isError`          | `Boolean`                | `false`              | When true, the trigger border uses `colors.errorBorder`. |
 | `supportingText`   | `String?`                | `null`               | Text shown below the trigger.                       |
 | `colors`           | `FieldColors`            | `KomoFieldDefaults.colors()` | Colors of the trigger. See [`FieldColors`](#fieldcolors). |
+| `optionEnabled`    | `(String) -> Boolean`         | `{ true }`           | A disabled option is dimmed and skipped by the arrow keys. |
+| `optionGroup`      | `(String) -> String?`         | `{ null }`           | Heading an option is listed under. Options without a group come first. |
 
 ### `FieldColors`
 
@@ -113,7 +117,9 @@ Convenience overload for `List<String>`, identical to the generic overload but w
 - The dropdown is rendered in a `Popup` with `focusable = true`, so tapping outside dismisses it automatically.
 - The dropdown width matches the trigger width exactly via `onGloballyPositioned`.
 - The dropdown list is scrollable with a maximum height of 200 dp (`LazyColumn` + `heightIn(max = 200.dp)`).
-- The selected item receives an accent background and a trailing checkmark icon.
+- The selected item has a trailing checkmark icon, and the highlighted item has an accent background.
+- The up and down arrows open the list and move the highlight. Enter or Space picks, and typing jumps to the option that starts with those letters.
+- `optionGroup` adds headings and `optionEnabled` turns options off. Both were added in 0.6.0. For multiple choice, use [MultiSelect](/docs/components/multi-select).
 - The trigger arrow icon rotates 180° when the dropdown opens (200 ms tween).
 - The border color animates (150 ms) between `colors.border` and `colors.focusedBorder` on keyboard focus, while pressed, and while the dropdown is open. Tapping or clicking the trigger does not leave it focus-bordered.
 - When `isError` is true, the border is `colors.errorBorder` in every state.

@@ -179,7 +179,7 @@ fun Example() {
 
 ## Data Table
 
-`DataTable<T>` accepts your full unsorted, unpaginated `items` list and a list of `DataTableColumn<T>` definitions. It sorts, selects and paginates internally. By default the footer is numbered pages, centered below the table.
+`DataTable<T>` accepts your full unsorted, unpaginated `items` list and a list of `DataTableColumn<T>` definitions. It sorts, selects and paginates internally, unless a [server does it](#server-data). By default the footer is numbered pages, centered below the table.
 
 ### Controlled and uncontrolled state
 
@@ -624,6 +624,98 @@ fun Example() {
 
 </Tabs>
 
+## Server data
+
+Set `totalItems` when a server sorts and pages. `items` is then the current page only, shown in the order given. Load it again when the page, page size or sort changes, and pass `loading = true` meanwhile. A sortable column needs no `comparator` in this mode. Added in 0.6.0.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="data-table" variant="server" live height={420} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="data-table/server"
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.DataTable
+import com.komoui.components.DataTableColumn
+import com.komoui.components.SortDirection
+import com.komoui.components.SortState
+import kotlinx.coroutines.delay
+
+private data class User(val id: Int, val email: String)
+
+private data class UserPage(val users: List<User>, val total: Int)
+
+private val allUsers = List(23) { User(it + 1, "user${it + 1}@example.com") }
+
+// Stands in for a server that sorts and pages.
+private suspend fun fetchUsers(page: Int, size: Int, sort: SortState): UserPage {
+    delay(600)
+    val sorted = if (sort.direction == SortDirection.DESC) allUsers.asReversed() else allUsers
+    return UserPage(sorted.drop(page * size).take(size), total = allUsers.size)
+}
+
+@Composable
+fun Example() {
+    var page by remember { mutableStateOf(0) }
+    var sort by remember { mutableStateOf(SortState()) }
+    var result by remember { mutableStateOf(UserPage(emptyList(), total = 0)) }
+    var loading by remember { mutableStateOf(true) }
+
+    LaunchedEffect(page, sort) {
+        loading = true
+        result = fetchUsers(page, size = 5, sort)
+        loading = false
+    }
+
+    val columns = remember {
+        listOf(
+            // No comparator: the server sorts.
+            DataTableColumn<User>(id = "id", header = "ID", width = 100.dp, sortable = true, cell = { Text("${it.id}") }),
+            DataTableColumn<User>(id = "email", header = "Email", width = 200.dp, weight = 1f, cell = { Text(it.email) }),
+        )
+    }
+
+    DataTable(
+        items = result.users,
+        columns = columns,
+        rowKey = { it.id },
+        modifier = Modifier.width(440.dp),
+        pageSize = 5,
+        pageIndex = page,
+        onPageIndexChange = { page = it },
+        sort = sort,
+        onSortChange = {
+            sort = it
+            page = 0
+        },
+        totalItems = result.total,
+        loading = loading,
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Column weight and hidden columns
+
+A `DataTableColumn` with a `weight` above 0 takes a share of the space left over, and its `width` is then the minimum. Do not put such a table in a parent that uses `IntrinsicSize`: it crashes.
+
+To hide columns, pass their ids in `hiddenColumnIds`. The sort, selection and page stay, so a sort on a hidden column stays active.
+
 ## Empty state
 
 When there are no rows to show, the table body renders a single "No results." row. The text comes from `komoStrings.noResults`, so you can change it through the theme strings. The footer still renders, with one page.
@@ -668,8 +760,8 @@ Render `TableCaption` **outside** the `Table` container.
 
 | Parameter              | Type                                     | Default             | Description                                                                                                                                                         |
 | ---------------------- | ---------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`                | `List<T>`                                | -                   | Full unsorted, unpaginated data set.                                                                                                                                |
-| `columns`              | `List<DataTableColumn<T>>`               | -                   | Column definitions.                                                                                                                                                 |
+| `items`                | `List<T>`                                | -                   | Full unsorted, unpaginated data set, or the current page when `totalItems` is set. A new list is sorted again, so remember a list you derive. |
+| `columns`              | `List<DataTableColumn<T>>`               | -                   | Column definitions. Remember the list: a comparator built inline sorts the rows again on each recomposition. |
 | `rowKey`               | `(T) -> Any`                             | -                   | Stable key for an item. Used for selection identity.                                                                                                                |
 | `modifier`             | `Modifier`                               | `Modifier`          | Modifier applied to the outer container.                                                                                                                            |
 | `enableSelection`      | `Boolean`                                | `false`             | When true a leading checkbox column is auto-prepended.                                                                                                              |
@@ -688,6 +780,9 @@ Render `TableCaption` **outside** the `Table` container.
 | `onPageSizeChange`     | `((Int) -> Unit)?`                       | `null`              | Called when the user picks a new page size. The page index is adjusted so the first row of the current page stays visible, and `onPageIndexChange` fires if it moved. |
 | `onRowClick`           | `((T) -> Unit)?`                         | `null`              | Optional row click handler.                                                                                                                                         |
 | `caption`              | `String?`                                | `null`              | Optional caption text rendered below the table.                                                                                                                     |
+| `hiddenColumnIds`      | `Set<String>`                            | `emptySet()`        | Ids of the columns to leave out. |
+| `totalItems`           | `Int?`                                   | `null`              | Row count across all pages. Turns on server mode. |
+| `loading`              | `Boolean`                                | `false`             | Shows a spinner while there are no rows, else dims them and turns off row clicks and checkboxes. |
 | `pagination`           | `@Composable PaginationScope.() -> Unit` | `DefaultPagination` | Slot rendered as a full-width row below the summary row. Defaults to the centered numbered pager.                                                                   |
 
 The footer has two parts. The summary row shows `"N of M row(s) selected."` on the left (when `enableSelection = true`) and the rows-per-page picker on the right (when `pageSizeOptions` is not empty). It is omitted when both are off. The `pagination` slot follows it.
@@ -700,10 +795,11 @@ The footer has two parts. The summary row shows `"N of M row(s) selected."` on t
 | --------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `id`            | `String`                                      | Stable identifier used as the sort key and visibility key.                                                        |
 | `header`        | `String`                                      | Header label text. Also the accessible label when `headerContent` is provided.                                    |
-| `width`         | `Dp`                                          | Fixed width applied to header and body cells in this column.                                                      |
-| `sortable`      | `Boolean = false`                             | When true, clicking the header cycles `NONE → ASC → DESC → NONE`. Requires `comparator`.                          |
+| `width`         | `Dp`                                          | Width of the header and body cells, or the minimum width when `weight` is above 0. |
+| `sortable`      | `Boolean = false`                             | When true, clicking the header cycles `NONE → ASC → DESC → NONE`. Requires `comparator`, except in server mode. |
 | `comparator`    | `Comparator<T>?`                              | Comparator used when `sortable` is true.                                                                          |
 | `headerContent` | `(@Composable RowScope.() -> Unit)?`          | Optional custom header cell content. When null, `header` is rendered as a medium-weight muted label.              |
+| `weight`        | `Float = 0f`                                  | Share of the space left over, relative to the other visible weighted columns. |
 | `cell`          | `@Composable RowScope.(T) -> Unit`            | Renders one cell for the given row item.                                                                          |
 
 ### `SortState` / `SortDirection`

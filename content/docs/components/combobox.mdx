@@ -1,9 +1,9 @@
 ---
 title: Combobox
-description: A searchable dropdown that filters a string list as the user types, displayed as an anchored popup that matches the trigger's width.
+description: A searchable dropdown over any option type, with local or server search, displayed as an anchored popup that matches the trigger's width.
 ---
 
-`ComboBox` renders a 48 dp trigger field with a chevron icon. Tapping it opens a `Popup` anchored below the trigger, matching its width, containing an underlined search `Input` and a lazily rendered option list. Options are filtered case-insensitively as the user types. The selected item receives an `accent` background and a check icon. Search text resets when the popup is dismissed without making a selection.
+`ComboBox` renders a 48 dp trigger field with a chevron icon. Tapping it opens a `Popup` anchored below the trigger, matching its width, containing an underlined search `Input` and a lazily rendered option list. Options are filtered case-insensitively as the user types. The selected item has a check icon, and the highlighted item has an `accent` background. The up and down arrows move the highlight, and Enter picks it. Search text resets when the popup is dismissed without making a selection.
 
 ## Basic usage
 
@@ -64,15 +64,110 @@ fun Example() {
 
 > When the search query matches no options, the dropdown shows a "No results found." message instead of an empty list.
 
+## Any option type and server search
+
+From 0.6.0, `ComboBox` takes any option type when you pass `label`. To search on a server, also set `onQueryChange` and `loading`. The options are then shown as given, with no local filtering, and debouncing is your job.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="combobox" variant="server-search" live height={480} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="combobox/server-search"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.ComboBox
+import kotlinx.coroutines.delay
+
+private data class Country(val code: String, val name: String)
+
+private val countries = listOf(
+    Country("ID", "Indonesia"),
+    Country("IN", "India"),
+    Country("JP", "Japan"),
+    Country("MY", "Malaysia"),
+    Country("SG", "Singapore"),
+)
+
+// Stands in for a network call.
+private suspend fun searchCountries(query: String): List<Country> {
+    delay(600)
+    return countries.filter { it.name.contains(query, ignoreCase = true) }
+}
+
+@Composable
+fun Example() {
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf(emptyList<Country>()) }
+    var loading by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<Country?>(null) }
+
+    LaunchedEffect(query) {
+        loading = true
+        delay(300) // Debounce: a newer query cancels this block.
+        results = searchCountries(query)
+        loading = false
+    }
+
+    ComboBox(
+        options = results,
+        selectedOption = selected,
+        onOptionSelected = { selected = it },
+        label = { it.name },
+        modifier = Modifier.width(280.dp),
+        placeholder = "Search a country...",
+        onQueryChange = { query = it },
+        loading = loading,
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Groups and disabled options
+
+`optionGroup` puts options under a heading, and `optionEnabled` turns options off. For multiple choice, use [MultiSelect](/docs/components/multi-select) with `searchable = true`.
+
+```kotlin
+import androidx.compose.runtime.Composable
+import com.komoui.components.ComboBox
+
+@Composable
+fun GroupedComboBox(selected: String?, onSelected: (String) -> Unit) {
+    ComboBox(
+        options = listOf("Apple", "Banana", "Carrot"),
+        selectedOption = selected,
+        onOptionSelected = onSelected,
+        optionEnabled = { it != "Banana" },
+        optionGroup = { if (it == "Carrot") "Vegetables" else "Fruits" },
+    )
+}
+```
+
 ## API reference
 
 ### ComboBox
 
+There are two overloads. The generic one takes `label`; the `String` one does not.
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `options` | `List<String>` | - | Full list of selectable options. |
-| `selectedOption` | `String?` | - | Currently selected value. Pass `null` when nothing is selected. |
-| `onOptionSelected` | `(String) -> Unit` | - | Called with the chosen string when the user taps an option. |
+| `options` | `List<T>` | - | The selectable options. |
+| `selectedOption` | `T?` | - | Current value, or `null`. It does not have to be in `options`. |
+| `onOptionSelected` | `(T) -> Unit` | - | Called with the picked option. |
+| `label` | `(T) -> String` | - | Converts an option to its text. Generic overload only. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the root `Column` containing the trigger and popup. |
 | `enabled` | `Boolean` | `true` | When `false`, the trigger is non-interactive and renders with the `muted` background. |
 | `placeholder` | `String` | `"Select option..."` | Text shown in the trigger when `selectedOption` is `null`. |
@@ -80,6 +175,10 @@ fun Example() {
 | `supportingText` | `String?` | `null` | Text shown below the trigger. |
 | `colors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the trigger: text, placeholder, border, focused border, error border and supporting text. |
 | `dropdownMaxHeight` | `Dp` | `200.dp` | Maximum height of the scrollable option list inside the popup. |
+| `optionEnabled` | `(T) -> Boolean` | `{ true }` | A disabled option is dimmed and skipped by the arrow keys. |
+| `optionGroup` | `(T) -> String?` | `{ null }` | Heading an option is listed under. Options without a group come first. |
+| `onQueryChange` | `((String) -> Unit)?` | `null` | Turns off local filtering and receives each new search text. Generic overload only. |
+| `loading` | `Boolean` | `false` | Shows a spinner while `options` is empty. Generic overload only. |
 
 ### FieldColors
 

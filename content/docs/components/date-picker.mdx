@@ -225,6 +225,10 @@ fun Example() {
 }
 ```
 
+## First day of the week and two months
+
+Both pickers take `firstDayOfWeek`, such as `DayOfWeek.MONDAY` from `kotlinx.datetime`. The popup of `DateRangePicker` shows two months when it has at least 536 dp of width. Both behaviors were added in 0.6.0.
+
 ## Error and Disabled
 
 Set `isError` to draw the input border with `fieldColors.errorBorder`, and pass `supportingText` to show a message below the input. Set `enabled = false` to dim the input and stop it from opening the popup. These parameters work the same on `DateRangePicker`.
@@ -323,6 +327,7 @@ fun Example() {
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which calendar dates are tappable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens forwarded to the popup calendar. |
 | `fieldColors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the input field. See [`FieldColors`](#fieldcolors). |
+| `firstDayOfWeek` | `DayOfWeek` | `DayOfWeek.SUNDAY` | The day each calendar week row starts on. |
 | `leadingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the start of the input field. |
 | `trailingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the end of the input field. |
 
@@ -341,6 +346,7 @@ fun Example() {
 | `dateSelectionMode` | `DateSelectionMode` | `DateSelectionMode.All` | Controls which calendar dates are tappable. |
 | `colors` | `CalendarStyle` | `CalendarDefaults.colors()` | Color tokens forwarded to the popup calendar. |
 | `fieldColors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the input field. See [`FieldColors`](#fieldcolors). |
+| `firstDayOfWeek` | `DayOfWeek` | `DayOfWeek.SUNDAY` | The day each calendar week row starts on. |
 | `leadingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the start of the input field. |
 | `trailingIcon` | `@Composable (() -> Unit)?` | `null` | Composable rendered at the end of the input field. |
 

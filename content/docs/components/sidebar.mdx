@@ -257,6 +257,10 @@ SidebarProvider(open = open, onOpenChange = { open = it }) { /* ... */ }
 
 Mobile open state is always uncontrolled and session-scoped (matches the React behavior).
 
+## Keyboard shortcut
+
+From 0.6.0, Cmd+B or Ctrl+B toggles the sidebar while something inside `SidebarProvider` has focus. It does nothing when `collapsible` is `None`. For a shortcut that always works, pass `open` and `onOpenChange`, and flip your own state from your window's key handler.
+
 ## Variants
 
 Pass `variant` to `SidebarProvider` to switch the sidebar / inset chrome.

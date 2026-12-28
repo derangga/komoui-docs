@@ -1,0 +1,114 @@
+---
+title: Multi Select
+description: A dropdown that picks any number of options, with optional search, groups and disabled options.
+---
+
+`MultiSelect` is a [Select](/docs/components/select) that picks any number of options. The list stays open after each pick, and the field shows the selected labels on one line, in the order of `options`. Added in 0.6.0.
+
+## Basic usage
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="multi-select" variant="default" live height={460} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="multi-select/default"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.MultiSelect
+
+@Composable
+fun Example() {
+    var selected by remember { mutableStateOf(setOf<String>()) }
+
+    MultiSelect(
+        options = listOf("Android", "iOS", "Desktop", "Web"),
+        selectedOptions = selected,
+        onSelectionChange = { selected = it },
+        label = { it },
+        modifier = Modifier.width(280.dp),
+        placeholder = "Select platforms...",
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Search, groups and disabled options
+
+Set `searchable = true` to filter the list by label, which is the multiple choice version of [ComboBox](/docs/components/combobox). `optionGroup` puts options under a heading, and `optionEnabled` turns options off.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="multi-select" variant="searchable" live height={560} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="multi-select/searchable"
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.MultiSelect
+
+@Composable
+fun Example() {
+    var selected by remember { mutableStateOf(setOf("Apple")) }
+
+    MultiSelect(
+        options = listOf("Apple", "Banana", "Mango", "Carrot", "Spinach"),
+        selectedOptions = selected,
+        onSelectionChange = { selected = it },
+        label = { it },
+        modifier = Modifier.width(280.dp),
+        searchable = true,
+        optionEnabled = { it != "Banana" },
+        optionGroup = { if (it == "Carrot" || it == "Spinach") "Vegetables" else "Fruits" },
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Keyboard
+
+The up and down arrows open the list and move the highlight. Enter picks the highlighted option. Without `searchable`, Space also picks, and typing jumps to the option that starts with those letters.
+
+## API reference
+
+### `MultiSelect<T>`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `options` | `List<T>` | - | The options to list. |
+| `selectedOptions` | `Set<T>` | - | The selected options. |
+| `onSelectionChange` | `(Set<T>) -> Unit` | - | Called with the new selection when an option is picked or cleared. |
+| `label` | `(T) -> String` | - | Converts an option to its text. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the container. |
+| `enabled` | `Boolean` | `true` | Whether the field is interactive. |
+| `searchable` | `Boolean` | `false` | Shows a search field above the options. |
+| `placeholder` | `String` | `"Select option..."` | Text shown when nothing is selected. |
+| `isError` | `Boolean` | `false` | Draws the error border. |
+| `supportingText` | `String?` | `null` | Text shown below the field. |
+| `colors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the field. See [`FieldColors`](/docs/components/select#fieldcolors). |
+| `optionEnabled` | `(T) -> Boolean` | `{ true }` | A disabled option is dimmed and skipped by the arrow keys. |
+| `optionGroup` | `(T) -> String?` | `{ null }` | Heading an option is listed under. Options without a group come first. |

@@ -1,0 +1,182 @@
+---
+title: Command
+description: A searchable list of actions, shown on the page or as a command palette dialog.
+---
+
+`Command` is a search field over a list of actions. `CommandDialog` shows the same list in a dialog near the top of the window. Both take a list of `CommandItem`. Added in 0.6.0.
+
+## Basic usage
+
+The search matches each item's `label` and `keywords`. While the search field has focus, the up and down arrows move the highlight and Enter runs the highlighted action. `Command` does not take focus by itself.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="command" variant="default" live height={420} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="command/default"
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.komoui.components.Command
+import com.komoui.components.CommandItem
+import com.komoui.themes.styles
+
+@Composable
+fun Example() {
+    var last by remember { mutableStateOf("None") }
+    val items = remember {
+        listOf(
+            CommandItem("Calendar", onSelect = { last = "Calendar" }, icon = Icons.Default.DateRange, group = "Suggestions"),
+            CommandItem("Profile", onSelect = { last = "Profile" }, icon = Icons.Default.Person, group = "Settings", shortcut = "⌘P"),
+            CommandItem("Preferences", onSelect = { last = "Preferences" }, icon = Icons.Default.Settings, group = "Settings", keywords = listOf("options")),
+            CommandItem("Billing", onSelect = {}, group = "Settings", enabled = false),
+        )
+    }
+
+    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Command(items = items, maxHeight = 220.dp)
+        Text("Last action: $last", color = MaterialTheme.styles.mutedForeground)
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Dialog
+
+`CommandDialog` focuses the search field when it opens. Escape, back and a click outside close it. Picking an action calls `onDismissRequest` first and then the item's `onSelect`, so `onSelect` can open another dialog.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="command" variant="dialog" live height={500} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="command/dialog"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.komoui.components.Button
+import com.komoui.components.ButtonVariant
+import com.komoui.components.CommandDialog
+import com.komoui.components.CommandItem
+
+@Composable
+fun Example() {
+    var open by remember { mutableStateOf(false) }
+
+    Button(onClick = { open = true }, variant = ButtonVariant.Outline) {
+        Text("Search commands")
+    }
+    CommandDialog(
+        open = open,
+        onDismissRequest = { open = false },
+        items = listOf(
+            CommandItem("New file", onSelect = {}, group = "File", shortcut = "⌘N", keywords = listOf("create")),
+            CommandItem("Save", onSelect = {}, group = "File", shortcut = "⌘S"),
+            CommandItem("Toggle theme", onSelect = {}, group = "View"),
+        ),
+    )
+}
+```
+
+</Tab>
+
+</Tabs>
+
+## Keyboard shortcut
+
+`CommandItem.shortcut` is only text, and the dialog does not bind a key. To open it with Cmd+K or Ctrl+K, handle the key event yourself. The key arrives only while something inside the `Box` has focus.
+
+```kotlin
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import com.komoui.components.CommandDialog
+import com.komoui.components.CommandItem
+
+@Composable
+fun CommandShortcut(items: List<CommandItem>, content: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+
+    Box(
+        Modifier.onPreviewKeyEvent { event ->
+            val opens = event.type == KeyEventType.KeyDown && event.key == Key.K &&
+                (event.isMetaPressed || event.isCtrlPressed)
+            if (opens) open = true
+            opens
+        }
+    ) {
+        content()
+    }
+    CommandDialog(open = open, onDismissRequest = { open = false }, items = items)
+}
+```
+
+## API reference
+
+### `Command`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `items` | `List<CommandItem>` | - | The actions to list. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the panel. |
+| `placeholder` | `String` | `"Type a command or search..."` | Placeholder of the search field. |
+| `maxHeight` | `Dp` | `300.dp` | Maximum height of the list, below the search field. |
+
+### `CommandDialog`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `open` | `Boolean` | - | Whether the dialog is shown. |
+| `onDismissRequest` | `() -> Unit` | - | Called to close the dialog. Set `open` to `false` in it. |
+| `items` | `List<CommandItem>` | - | The actions to list. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the panel. |
+| `placeholder` | `String` | `"Type a command or search..."` | Placeholder of the search field. |
+
+### `CommandItem`
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `label` | `String` | - | Row text, matched by the search. |
+| `onSelect` | `() -> Unit` | - | Called when the action is picked. |
+| `icon` | `ImageVector?` | `null` | Decorative icon at the start of the row. |
+| `shortcut` | `String?` | `null` | Text at the end of the row. It does not bind a key. |
+| `group` | `String?` | `null` | Heading the action is listed under. Actions without a group come first. |
+| `keywords` | `List<String>` | `emptyList()` | Extra words the search matches. They are not shown. |
+| `enabled` | `Boolean` | `true` | A disabled action is dimmed and skipped by the arrow keys. |

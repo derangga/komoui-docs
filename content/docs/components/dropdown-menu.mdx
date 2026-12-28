@@ -136,6 +136,77 @@ fun Example() {
 }
 ```
 
+## Labels, checkboxes, radios and sub-menus
+
+`DropdownMenuLabel` heads a group. Checkbox and radio items keep the menu open unless your callback closes it. `DropdownMenuShortcut` only shows text, so handle the key press yourself. `DropdownMenuSub` opens a nested menu on click or with the forward arrow key, and the back arrow key closes it. These parts were added in 0.6.0.
+
+<Tabs items={["Preview","Code"]}>
+
+<Tab value="Preview">
+<Preview name="dropdown-menu" variant="items" live height={560} />
+</Tab>
+
+<Tab value="Code">
+
+```kotlin example="dropdown-menu/items"
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.komoui.components.Button
+import com.komoui.components.DropdownMenu
+import com.komoui.components.DropdownMenuCheckboxItem
+import com.komoui.components.DropdownMenuItem
+import com.komoui.components.DropdownMenuLabel
+import com.komoui.components.DropdownMenuRadioItem
+import com.komoui.components.DropdownMenuSeparator
+import com.komoui.components.DropdownMenuShortcut
+import com.komoui.components.DropdownMenuSub
+
+@Composable
+fun Example() {
+    var open by remember { mutableStateOf(false) }
+    var statusBar by remember { mutableStateOf(true) }
+    var side by remember { mutableStateOf("Left") }
+
+    DropdownMenu(
+        expanded = open,
+        onDismissRequest = { open = false },
+        trigger = {
+            Button(onClick = { open = !open }) { Text("View options") }
+        }
+    ) {
+        DropdownMenuLabel("View")
+        DropdownMenuCheckboxItem(checked = statusBar, onCheckedChange = { statusBar = it }) {
+            Text("Status bar")
+        }
+        DropdownMenuSeparator()
+        DropdownMenuLabel("Panel side")
+        DropdownMenuRadioItem(selected = side == "Left", onClick = { side = "Left" }) {
+            Text("Left")
+        }
+        DropdownMenuRadioItem(selected = side == "Right", onClick = { side = "Right" }) {
+            Text("Right")
+        }
+        DropdownMenuSeparator()
+        DropdownMenuItem(onClick = { open = false }) {
+            Text("Search")
+            DropdownMenuShortcut("⌘K")
+        }
+        DropdownMenuSub("Share") {
+            DropdownMenuItem(onClick = { open = false }) { Text("Email") }
+            DropdownMenuItem(onClick = { open = false }) { Text("Message") }
+        }
+    }
+}
+```
+
+</Tab>
+
+</Tabs>
+
 ## Custom Offset
 
 Use `offset` to shift the menu relative to its anchor. The default is `DpOffset(0.dp, 4.dp)` (4 dp below, flush left).
@@ -179,7 +250,7 @@ fun Example() {
 | `trigger` | `@Composable () -> Unit` | - | The anchor element that opens the menu (e.g., a `Button`). Rendered directly above the popup. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the menu container. |
 | `offset` | `DpOffset` | `DpOffset(0.dp, 4.dp)` | Offset of the popup from the trigger anchor, in `dp`. |
-| `content` | `@Composable ColumnScope.() -> Unit` | - | Menu items slot, typically `DropdownMenuItem` and `DropdownMenuSeparator`. |
+| `content` | `@Composable ColumnScope.() -> Unit` | - | Menu items slot, such as `DropdownMenuItem`, `DropdownMenuSeparator` and the parts below. |
 
 ### DropdownMenuItem
 
@@ -198,3 +269,47 @@ A full-width 1 dp horizontal divider using `styles.muted`. Accepts an optional `
 |---|---|---|---|
 | `modifier` | `Modifier` | `Modifier` | Applied to the separator spacer. |
 
+### DropdownMenuLabel
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `text` | `String` | - | The heading text. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the label. |
+
+### DropdownMenuCheckboxItem
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `checked` | `Boolean` | - | Whether the item is on. |
+| `onCheckedChange` | `(Boolean) -> Unit` | - | Called with the new value on click. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the item. |
+| `enabled` | `Boolean` | `true` | Whether the item is interactive. |
+| `content` | `@Composable RowScope.() -> Unit` | - | Item content. |
+
+### DropdownMenuRadioItem
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `selected` | `Boolean` | - | Whether this item is the current choice. |
+| `onClick` | `() -> Unit` | - | Called on click. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the item. |
+| `enabled` | `Boolean` | `true` | Whether the item is interactive. |
+| `content` | `@Composable RowScope.() -> Unit` | - | Item content. |
+
+### DropdownMenuShortcut
+
+Call it inside a menu item. It sits at the end of the row.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `text` | `String` | - | The shortcut to show, such as `"⌘K"`. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+
+### DropdownMenuSub
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `label` | `String` | - | Text of the item that opens the sub-menu. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the item. |
+| `enabled` | `Boolean` | `true` | Whether the sub-menu can be opened. |
+| `content` | `@Composable ColumnScope.() -> Unit` | - | Items of the sub-menu. |

@@ -1,13 +1,59 @@
 ---
 title: Migration
 icon: ArrowRightLeft
-description: Upgrade from KomoUI 0.4.1 to 0.5.0, or move from shadcn-ui-kmp, with the breaking changes and how to fix them.
+description: Upgrade KomoUI to 0.6.0, or move from shadcn-ui-kmp, with the breaking changes and how to fix them.
 ---
 
-This guide covers two upgrades:
+This guide covers these upgrades:
 
+- [0.5.0 to 0.6.0](#050-to-060)
 - [0.4.1 to 0.5.0](#041-to-050)
-- [From shadcn-ui-kmp](#from-shadcn-ui-kmp). If you still use `shadcn-ui-kmp`, start here. Then continue with the first guide.
+- [From shadcn-ui-kmp](#from-shadcn-ui-kmp). If you still use `shadcn-ui-kmp`, start here. Then continue with the other guides, oldest first.
+
+## 0.5.0 to 0.6.0
+
+```diff
+- implementation("io.github.derangga:komoui:0.5.0")
++ implementation("io.github.derangga:komoui:0.6.0")
+```
+
+The toolchain requirements are the same as for 0.5.0.
+
+### Recompile libraries
+
+`Select`, `ComboBox`, `Calendar`, the date pickers, `DataTable`, `DataTableColumn` and `KomoStrings` have new signatures. A library compiled against 0.5.0 that uses them must be recompiled.
+
+### Name these arguments
+
+New parameters sit before these, so code that passes them by position no longer compiles:
+
+- `leadingIcon` and `trailingIcon` of `DatePicker` and `DateRangePicker`
+- `cell` of `DataTableColumn`, unless you pass it as a trailing lambda
+- `pagination` of `DataTable`, unless you pass it as a trailing lambda
+
+### Material components change color
+
+Plain Material 3 components now follow the KomoUI colors. To keep the old look, pass `materialLightColors = lightColorScheme()` and `materialDarkColors = darkColorScheme()` to `KomoTheme`. See [Theming](/docs/theming#material-3-components).
+
+### Controls inside a Field
+
+A control inside a [Field](/docs/components/field) now takes the field's error, disabled state and label. Check any field where you set `enabled` or `error` but expected the control to ignore it.
+
+### Range calendars get wider
+
+A range `Calendar` and `DateRangePicker` show two months when they have at least 536 dp of width. A range `Calendar` inside a parent that uses `IntrinsicSize`, such as `DropdownMenu`, now crashes. `Modifier.widthIn(max = 300.dp)` keeps a `Calendar` at one month. `DateRangePicker` has no way to opt out.
+
+### Other behavior changes
+
+- A `Checkbox` with a null `onCheckedChange` is display only, with no 48 dp touch target.
+- `DataTable` sorts again for every new `items` list, so remember a list you derive.
+- Cmd+B or Ctrl+B toggles the sidebar while something inside it has focus.
+- An open `Select` or `ComboBox` highlights its first available option when nothing is selected.
+- Scrollable charts cap their content at 262,000 px.
+
+### Translate the new strings
+
+`KomoStrings` has 23 new fields. A translated app shows English for them until you add them. See [KomoStrings fields](/docs/theming#komostrings-fields).
 
 ## 0.4.1 to 0.5.0
 
@@ -251,7 +297,7 @@ The content of `Tabs` now slides when the selected tab changes. This affects you
 
 ## From shadcn-ui-kmp
 
-KomoUI (`io.github.derangga:komoui`) is the new name of `shadcn-ui-kmp`. The old artifact `io.github.derangga:shadcn-ui-kmp:0.2.2` is end-of-life and gets no more releases. The MIT license, technical scope and design language are unchanged. These steps move a `0.2.x` project to KomoUI 0.3.0. After that, continue with [0.4.1 to 0.5.0](#041-to-050).
+KomoUI (`io.github.derangga:komoui`) is the new name of `shadcn-ui-kmp`. The old artifact `io.github.derangga:shadcn-ui-kmp:0.2.2` is end-of-life and gets no more releases. The MIT license, technical scope and design language are unchanged. These steps move a `0.2.x` project to KomoUI 0.3.0. After that, continue with [0.4.1 to 0.5.0](#041-to-050) and then [0.5.0 to 0.6.0](#050-to-060).
 
 ### Coordinate
 

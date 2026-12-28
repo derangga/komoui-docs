@@ -39,7 +39,7 @@ There is no separate chart config object. Pass a `Color` for each series. The th
 - `animate: Boolean = true`: the chart plays an intro (bars grow up, lines and areas sweep left to right). When `series` changes, each bar or point animates from its old value to the new one instead of replaying the intro. Pass `false` to turn animation off.
 - `showTooltip: Boolean = true`: tap a column to pin its tooltip. See [Tooltips](#tooltips).
 - `showLegend: Boolean = false`: draw a `ChartLegend` at `legendPosition` (`Bottom` by default). With `legendToggleable = true`, tapping a legend item hides or shows its series. A hidden series is left out of the plot, the y-axis range, the tooltip and the screen reader summary. The last visible series cannot be hidden.
-- `scrollable: Boolean = false`: the plot scrolls horizontally and each x category gets at least `minColumnWidth` (default `56.dp`). The y-axis stays pinned. Pass your own `scrollState` to control scrolling.
+- `scrollable: Boolean = false`: the plot scrolls horizontally and each x category gets at least `minColumnWidth` (default `56.dp`). The content is capped at 262,000 px, so with thousands of categories the columns get narrower than that. The y-axis stays pinned. Pass your own `scrollState` to control scrolling.
 
 When x labels are too wide to fit, the chart draws only some of them and keeps them inside the plot. To show more, shorten them with `xLabelFormatter`, or use `scrollable = true` with a larger `minColumnWidth`.
 

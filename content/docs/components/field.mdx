@@ -5,7 +5,12 @@ description: Wraps a form control with a label above it and a description or err
 
 `Field` lays out a [Label](/docs/components/label), your control and one line of supporting text in a `Column`. The control can be an `Input`, `Textarea`, `Select`, `Combobox`, `DatePicker` or any other composable. When `error` is set, it replaces `description` and uses the error color.
 
-`Field` does not pass `error` or `enabled` to the control. Set `isError` and `enabled` on the control yourself, as the examples below do.
+The KomoUI control inside takes the field's state, on top of its own `isError` and `enabled`:
+
+- A disabled field disables `Input`, `Textarea`, `InputGroup`, `InputOTP`, `Select`, `MultiSelect`, `ComboBox`, the date and time pickers, `Checkbox`, `TriStateCheckbox`, `RadioButtonWithLabel`, `Switch` and `Slider`.
+- `error` and `label` reach the text inputs, dropdowns and pickers. They draw the error border, announce the error to screen readers and are named after the label, unless their `modifier` sets a `contentDescription`.
+
+Popups, dialogs and sheets opened from inside the field do not take its state. Before 0.6.0, you had to set `isError` and `enabled` on the control yourself.
 
 ## Basic usage
 
@@ -134,11 +139,9 @@ fun Example() {
         required = true,
         modifier = Modifier.width(300.dp),
     ) {
-        // Field does not pass the error to the control, so set isError here too.
         Input(
             value = email,
             onValueChange = { email = it },
-            isError = invalid,
         )
     }
 }
@@ -150,7 +153,7 @@ fun Example() {
 
 ## Disabled
 
-`enabled = false` dims the label. The control stays interactive unless you disable it too.
+`enabled = false` dims the label and disables the control.
 
 <Tabs items={["Preview","Code"]}>
 
@@ -176,11 +179,9 @@ fun Example() {
         enabled = false,
         modifier = Modifier.width(300.dp),
     ) {
-        // Field does not pass enabled to the control, so set it here too.
         Input(
             value = "KomoUI",
             onValueChange = {},
-            enabled = false,
         )
     }
 }
@@ -201,7 +202,7 @@ fun Example() {
 | `description` | `String?` | `null` | Helper text shown below the control. |
 | `error` | `String?` | `null` | Error message. When non-null it replaces `description`. |
 | `required` | `Boolean` | `false` | Adds an asterisk to the label. |
-| `enabled` | `Boolean` | `true` | When false, the label is dimmed. Does not change the control. |
+| `enabled` | `Boolean` | `true` | When false, the label is dimmed and the control is disabled. |
 | `colors` | `FieldColors` | `KomoFieldDefaults.colors()` | Colors of the description and error text. |
 | `content` | `@Composable () -> Unit` | | The control being wrapped. |
 

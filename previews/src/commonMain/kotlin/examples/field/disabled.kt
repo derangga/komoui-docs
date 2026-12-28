@@ -15,11 +15,9 @@ fun Example() {
         enabled = false,
         modifier = Modifier.width(300.dp),
     ) {
-        // Field does not pass enabled to the control, so set it here too.
         Input(
             value = "KomoUI",
             onValueChange = {},
-            enabled = false,
         )
     }
 }
